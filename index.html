@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>영어 던전 배틀 (10살 아케이드)</title>
+  <style>
+    :root {
+      --bg1: #0f172a;
+      --bg2: #1e1b4b;
+      --panel: #1e293b;
+      --panel2: #334155;
+      --neon: #38bdf8;
+      --gold: #facc15;
+      --good: #22c55e;
+      --bad: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #312e81 0%, var(--bg1) 60%);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 14px;
+    }
+    .game {
+      width: 100%;
+      max-width: 540px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 2px solid rgba(56, 189, 248, 0.35);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+    .shake { animation: shake 0.32s ease; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+    .pill {
+      background: var(--panel);
+      border: 1px solid var(--panel2);
+      padding: 6px 12px;
+      border-radius: 999px;
+      color: var(--gold);
+    }
+    h1 { font-size: 1.65rem; text-align: center; letter-spacing: -0.5px; }
+    .sub { text-align: center; color: var(--muted); font-size: 0.92rem; margin: 6px 0 16px; }
+    .stage-grid { display: grid; gap: 10px; }
+    .stage-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(135deg, var(--panel), #0f172a);
+      border: 2px solid var(--panel2);
+      border-radius: 16px;
+      padding: 14px 16px;
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.12s, border-color 0.12s;
+    }
+    .stage-card:active { transform: scale(0.98); }
+    .stage-card:hover { border-color: var(--neon); }
+    .stage-name { font-size: 1.05rem; font-weight: 900; }
+    .stage-meta { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
+    .stage-badge { font-size: 1.3rem; }
+
+    .arena {
+      background: linear-gradient(180deg, #1d4ed8 0%, #312e81 55%, #0f172a 100%);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .hp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .hp-box { background: rgba(0,0,0,0.35); padding: 8px 10px; border-radius: 12px; }
+    .hp-label { font-size: 0.78rem; font-weight: 800; display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .bar { height: 10px; background: rgba(255,255,255,0.15); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; transition: width 0.3s ease; }
+    .hero-fill { background: linear-gradient(90deg, #22c55e, #86efac); }
+    .boss-fill { background: linear-gradient(90deg, #ef4444, #fb923c); }
+
+    .battle-stage {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 8px 0;
+      min-height: 92px;
+    }
+    .sprite { font-size: 3.4rem; transition: transform 0.2s; filter: drop-shadow(0 8px 12px rgba(0,0,0,0.45)); }
+    .hit { transform: scale(1.25) rotate(-10deg); }
+    .vs { font-weight: 900; color: var(--gold); font-size: 1.2rem; text-shadow: 0 2px 8px rgba(0,0,0,0.6); }
+
+    .q-card {
+      background: var(--panel);
+      border-radius: 18px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 12px;
+      border: 1px solid var(--panel2);
+    }
+    .q-tag { font-size: 0.8rem; font-weight: 800; color: var(--neon); margin-bottom: 6px; }
+    .q-word { font-size: 1.65rem; font-weight: 900; margin-bottom: 10px; white-space: pre-line; }
+    .audio-row { display: flex; justify-content: center; gap: 8px; }
+    .mini-btn {
+      background: var(--panel2);
+      color: var(--text);
+      border: none;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .mini-btn.gold { background: var(--gold); color: #0f172a; }
+
+    .opts { display: grid; gap: 9px; }
+    .opt {
+      background: var(--panel);
+      color: var(--text);
+      border: 2px solid var(--panel2);
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.08s, border-color 0.12s;
+    }
+    .opt:active:not(:disabled) { transform: scale(0.98); }
+    .opt.ok { border-color: var(--good); background: rgba(34, 197, 94, 0.2); color: #bbf7d0; }
+    .opt.no { border-color: var(--bad); background: rgba(239, 68, 68, 0.2); color: #fecaca; }
+
+    .msg {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      text-align: center;
+      display: none;
+    }
+    .msg.ok { display: block; background: rgba(34,197,94,0.2); color: #86efac; }
+    .msg.no { display: block; background: rgba(239,68,68,0.2); color: #fca5a5; }
+
+    .btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 13px;
+      border: none;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      background: linear-gradient(90deg, #0284c7, #6366f1);
+      color: #fff;
+    }
+    .btn.ghost { background: var(--panel); color: var(--muted); border: 1px solid var(--panel2); }
+    .hidden { display: none !important; }
+    .big-result { text-align: center; font-size: 2.6rem; font-weight: 900; color: var(--gold); margin: 12px 0; }
+  </style>
+</head>
+<body>
+  <div class="game" id="game">
+    <div id="lobby">
+      <div class="top-bar">
+        <span class="pill" id="title-pill">🏅 새싹 탐험가</span>
+        <span class="pill" id="xp-pill">⭐ 0 XP</span>
+      </div>
+      <h1>⚔️ 영어 던전 배틀</h1>
+      <p class="sub">단어·문장 공격으로 몬스터를 처치하고 칭호를 모아보세요!</p>
+      <div class="stage-grid" id="stage-grid"></div>
+    </div>
+
+    <div id="battle" class="hidden">
+      <div class="top-bar">
+        <span class="pill" id="stage-label">STAGE 1</span>
+        <span class="pill" id="combo-pill">🔥 0 COMBO</span>
+      </div>
+      <div class="arena">
+        <div class="hp-row">
+          <div class="hp-box">
+            <div class="hp-label"><span>내 HP</span><span id="hero-hp-txt">100</span></div>
+            <div class="bar"><div class="bar-fill hero-fill" id="hero-hp-bar" style="width:100%"></div></div>
+          </div>
+          <div class="hp-box">
+            <div class="hp-label"><span id="boss-name">슬라임</span><span id="boss-hp-txt">100</span></div>
+            <div class="bar"><div class="bar-fill boss-fill" id="boss-hp-bar" style="width:100%"></div></div>
+          </div>
+        </div>
+        <div class="battle-stage">
+          <div class="sprite" id="hero-sprite">🧙‍♂️</div>
+          <div class="vs">VS</div>
+          <div class="sprite" id="boss-sprite">👾</div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <div class="q-tag" id="q-tag">공격 준비</div>
+        <div class="q-word" id="q-word">apple</div>
+        <div class="audio-row">
+          <button class="mini-btn gold" id="play-normal">🔊 발음 듣기</button>
+          <button class="mini-btn" id="play-slow">🐢 느리게</button>
+        </div>
+      </div>
+
+      <div class="opts" id="opts"></div>
+      <div class="msg" id="msg"></div>
+      <button class="btn hidden" id="next-btn">다음 공격 ▶</button>
+      <button class="btn ghost" id="back-btn">던전 입구로</button>
+    </div>
+
+    <div id="end" class="hidden">
+      <h1 id="end-title">승리! 🏆</h1>
+      <div class="big-result" id="end-xp">+100 XP</div>
+      <p class="sub" id="end-desc">몬스터를 물리쳤어요!</p>
+      <button class="btn" id="retry-btn">다시 도전</button>
+      <button class="btn ghost" id="lobby-btn">던전 입구로</button>
+    </div>
+  </div>
+
+  <script>
+    const STAGES = [
+      {
+        id: 1, title: "Lv.1 기초 숲", boss: "젤리 슬라임", emoji: "🫧",
+        desc: "파닉스·기초 단어 공격 (5문항)",
+        qs: [
+          { tag: "단어 공격", q: "apple", speak: "apple", a: "사과", opts: ["사과", "바나나", "포도", "우유"], tip: "A = 애 소리!" },
+          { tag: "단어 공격", q: "dog", speak: "dog", a: "강아지", opts: ["고양이", "강아지", "토끼", "사자"], tip: "dog = 강아지" },
+          { tag: "단어 공격", q: "car", speak: "car", a: "자동차", opts: ["버스", "기차", "자동차", "자전거"], tip: "car = 자동차" },
+          { tag: "단어 공격", q: "water", speak: "water", a: "물", opts: ["불", "물", "바람", "주스"], tip: "water = 물" },
+          { tag: "단어 공격", q: "happy", speak: "happy", a: "행복한", opts: ["화난", "슬픈", "피곤한", "행복한"], tip: "happy = 행복한" }
+        ]
+      },
+      {
+        id: 2, title: "Lv.2 액션 동굴", boss: "고블린 러너", emoji: "👺",
+        desc: "동작 단어 & 생활 회화 (5문항)",
+        qs: [
+          { tag: "스킬 발동", q: "run", speak: "run", a: "달리다", opts: ["걷다", "달리다", "자다", "먹다"], tip: "run = 달리다" },
+          { tag: "스킬 발동", q: "jump", speak: "jump", a: "점프하다", opts: ["앉다", "점프하다", "던지다", "잡다"], tip: "jump = 뛰어오르다" },
+          { tag: "회화 공격", q: "Thank you!", speak: "Thank you!", a: "고마워요!", opts: ["미안해요!", "배고파요!", "고마워요!", "잘 자요!"], tip: "고마울 때 쓰는 말" },
+          { tag: "회화 공격", q: "I'm hungry.", speak: "I'm hungry.", a: "배고파요.", opts: ["목말라요.", "졸려요.", "배고파요.", "추워요."], tip: "hungry = 배고픈" },
+          { tag: "스킬 발동", q: "strong", speak: "strong", a: "강한", opts: ["약한", "강한", "느린", "작은"], tip: "strong = 힘이 센" }
+        ]
+      },
+      {
+        id: 3, title: "Lv.3 문법 성벽", boss: "골렘 가디언", emoji: "🗿",
+        desc: "be동사·일반동사 콤보 (5문항)",
+        qs: [
+          { tag: "빈칸 크리티컬", q: "I ___ a student.", speak: "I am a student.", a: "am", opts: ["am", "is", "are", "be"], tip: "I 뒤에는 am!" },
+          { tag: "빈칸 크리티컬", q: "She ___ soccer.", speak: "She plays soccer.", a: "plays", opts: ["play", "plays", "playing", "is play"], tip: "3인칭 단수엔 -s!" },
+          { tag: "명령 스킬", q: "Open the door.", speak: "Open the door.", a: "문을 열어라.", opts: ["문을 닫아라.", "문을 열어라.", "앉아라.", "뛰어라."], tip: "open = 열다" },
+          { tag: "빈칸 크리티컬", q: "They ___ my friends.", speak: "They are my friends.", a: "are", opts: ["am", "is", "are", "do"], tip: "복수 주어엔 are!" },
+          { tag: "질문 공격", q: "What time is it?", speak: "What time is it?", a: "몇 시예요?", opts: ["어디 가요?", "누구예요?", "몇 시예요?", "뭐 해요?"], tip: "time = 시간" }
+        ]
+      },
+      {
+        id: 4, title: "Lv.4 보스 둥지", boss: "영어 드래곤", emoji: "🐉",
+        desc: "상황 대화 & 문장 해석 (5문항)",
+        qs: [
+          { tag: "보스 공략", q: "A: How old are you?\nB: ________", speak: "How old are you?", a: "I'm ten years old.", opts: ["I'm fine.", "I'm ten years old.", "It's sunny.", "Yes, I do."], tip: "나이 답하기!" },
+          { tag: "과거 스킬", q: "I went to the park ___.", speak: "I went to the park yesterday.", a: "yesterday", opts: ["tomorrow", "yesterday", "next week", "now"], tip: "went = 과거(어제)" },
+          { tag: "해석 공격", q: "Do you like playing games?", speak: "Do you like playing games?", a: "게임하는 걸 좋아하니?", opts: ["게임 중이니?", "게임할 수 있니?", "게임하는 걸 좋아하니?", "게임이 어렵니?"], tip: "Do you like ~?" },
+          { tag: "진행 스킬", q: "He ___ swimming now.", speak: "He is swimming now.", a: "is", opts: ["is", "are", "am", "do"], tip: "now = 지금 진행형" },
+          { tag: "필살기", q: "Can you help me, please?", speak: "Can you help me, please?", a: "저 좀 도와주실 수 있나요?", opts: ["기다려 줘.", "저 좀 도와주실 수 있나요?", "같이 가자.", "집에 가자."], tip: "Can you help me?" }
+        ]
+      }
+    ];
+
+    let save = JSON.parse(localStorage.getItem("dungeon_eng_v1") || '{"xp":0,"cleared":{}}');
+    let stageIdx = 0, qIdx = 0, heroHp = 100, bossHp = 100, combo = 0, earnedXp = 0, won = false;
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext || function(){})();
+    function beep(freq, dur = 0.14, type = "sine") {
+      try {
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = type;
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); o.stop(audioCtx.currentTime + dur);
+      } catch (_) {}
+    }
+
+    function speak(text, rate = 0.92) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const voices = window.speechSynthesis.getVoices();
+      const en = voices.find(v => /en-US|en_US|en-GB/i.test(v.lang));
+      if (en) u.voice = en;
+      u.lang = "en-US";
+      u.rate = rate;
+      window.speechSynthesis.speak(u);
+    }
+
+    function titleForXp(xp) {
+      if (xp >= 400) return "👑 영어 마스터";
+      if (xp >= 250) return "⚔️ 문장 기사";
+      if (xp >= 100) return "🛡️ 단어 전사";
+      return "🏅 새싹 탐험가";
+    }
+
+    function show(id) {
+      ["lobby", "battle", "end"].forEach(k => document.getElementById(k).classList.toggle("hidden", k !== id));
+    }
+
+    function renderLobby() {
+      document.getElementById("title-pill").textContent = titleForXp(save.xp);
+      document.getElementById("xp-pill").textContent = `⭐ ${save.xp} XP`;
+      const grid = document.getElementById("stage-grid");
+      grid.innerHTML = "";
+      STAGES.forEach((st, i) => {
+        const btn = document.createElement("button");
+        btn.className = "stage-card";
+        btn.innerHTML = `
+          <div>
+            <div class="stage-name">${st.emoji} ${st.title} · vs ${st.boss}</div>
+            <div class="stage-meta">${st.desc}</div>
+          </div>
+          <div class="stage-badge">${save.cleared[st.id] ? "🏆" : "▶"}</div>
+        `;
+        btn.onclick = () => startStage(i);
+        grid.appendChild(btn);
+      });
+      show("lobby");
+    }
+
+    function startStage(i) {
+      stageIdx = i; qIdx = 0; heroHp = 100; bossHp = 100; combo = 0; earnedXp = 0; won = false;
+      const st = STAGES[stageIdx];
+      document.getElementById("stage-label").textContent = `STAGE ${st.id}`;
+      document.getElementById("boss-name").textContent = st.boss;
+      document.getElementById("boss-sprite").textContent = st.emoji;
+      renderQ();
+      show("battle");
+    }
+
+    function updateBars() {
+      document.getElementById("hero-hp-txt").textContent = heroHp;
+      document.getElementById("boss-hp-txt").textContent = bossHp;
+      document.getElementById("hero-hp-bar").style.width = `${heroHp}%`;
+      document.getElementById("boss-hp-bar").style.width = `${bossHp}%`;
+      document.getElementById("combo-pill").textContent = `🔥 ${combo} COMBO`;
+    }
+
+    function renderQ() {
+      updateBars();
+      const q = STAGES[stageIdx].qs[qIdx];
+      document.getElementById("q-tag").textContent = `${qIdx + 1}/5 · ${q.tag}`;
+      document.getElementById("q-word").textContent = q.q;
+      document.getElementById("play-normal").onclick = () => speak(q.speak, 0.92);
+      document.getElementById("play-slow").onclick = () => speak(q.speak, 0.72);
+
+      const msg = document.getElementById("msg");
+      msg.className = "msg"; msg.textContent = "";
+      document.getElementById("next-btn").classList.add("hidden");
+
+      const opts = document.getElementById("opts");
+      opts.innerHTML = "";
+      q.opts.forEach(opt => {
+        const b = document.createElement("button");
+        b.className = "opt";
+        b.textContent = opt;
+        b.onclick = () => answer(b, opt, q);
+        opts.appendChild(b);
+      });
+    }
+
+    function answer(btn, chosen, q) {
+      const all = [...document.querySelectorAll(".opt")];
+      all.forEach(b => b.disabled = true);
+      const msg = document.getElementById("msg");
+      const game = document.getElementById("game");
+      const hero = document.getElementById("hero-sprite");
+      const boss = document.getElementById("boss-sprite");
+
+      if (chosen === q.a) {
+        btn.classList.add("ok");
+        combo++;
+        const dmg = 20 + (combo >= 2 ? 5 : 0);
+        bossHp = Math.max(0, bossHp - dmg);
+        earnedXp += 25 + combo * 5;
+        hero.classList.add("hit");
+        setTimeout(() => hero.classList.remove("hit"), 240);
+        beep(660, 0.12, "triangle");
+        setTimeout(() => beep(880, 0.16, "triangle"), 110);
+        msg.className = "msg ok";
+        msg.textContent = `크리티컬! -${dmg} 데미지 (${q.tip})`;
+        speak(q.speak, 0.92);
+      } else {
+        btn.classList.add("no");
+        combo = 0;
+        heroHp = Math.max(0, heroHp - 35);
+        all.forEach(b => { if (b.textContent === q.a) b.classList.add("ok"); });
+        game.classList.add("shake");
+        boss.classList.add("hit");
+        setTimeout(() => { game.classList.remove("shake"); boss.classList.remove("hit"); }, 320);
+        beep(190, 0.25, "sawtooth");
+        msg.className = "msg no";
+        msg.textContent = `피격! 정답은 "${q.a}" (${q.tip})`;
+      }
+      updateBars();
+      document.getElementById("next-btn").classList.remove("hidden");
+    }
+
+    document.getElementById("next-btn").onclick = () => {
+      const st = STAGES[stageIdx];
+      qIdx++;
+      if (bossHp === 0 || qIdx >= st.qs.length) {
+        won = heroHp > 0 && bossHp <= 40;
+        if (won) {
+          st.id && (save.cleared[st.id] = true);
+          earnedXp += 50;
+          beep(523, 0.12); setTimeout(() => beep(659, 0.12), 120); setTimeout(() => beep(784, 0.25), 240);
+        }
+        save.xp += earnedXp;
+        localStorage.setItem("dungeon_eng_v1", JSON.stringify(save));
+        document.getElementById("end-title").textContent = won ? `${st.boss} 격파! 🏆` : "전열 정비 필요! 💪";
+        document.getElementById("end-xp").textContent = `+${earnedXp} XP`;
+        document.getElementById("end-desc").textContent = won
+          ? `현재 칭호: ${titleForXp(save.xp)}`
+          : "HP를 아끼며 콤보를 이어가 보세요!";
+        show("end");
+      } else {
+        renderQ();
+      }
+    };
+
+    document.getElementById("retry-btn").onclick = () => startStage(stageIdx);
+    document.getElementById("lobby-btn").onclick = renderLobby;
+    document.getElementById("back-btn").onclick = renderLobby;
+
+    if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
+    renderLobby();
+  </script>
+</body>
+</html>
