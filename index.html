@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>영어 마스터 챌린지 (10살 맞춤)</title>
+  <style>
+    :root {
+      --bg: #f0f7ff;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --accent: #f59e0b;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; }
+    body {
+      background: linear-gradient(135deg, #dbeafe 0%, #eff6ff 50%, #fef3c7 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      color: var(--text);
+    }
+    .app {
+      background: var(--card);
+      width: 100%;
+      max-width: 520px;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(37, 99, 235, 0.12);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .badge {
+      background: #eff6ff;
+      color: var(--primary);
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+    }
+    .stats { display: flex; gap: 10px; font-weight: 700; font-size: 0.95rem; }
+    h1 { font-size: 1.6rem; text-align: center; margin-bottom: 8px; }
+    .subtitle { text-align: center; color: var(--muted); margin-bottom: 20px; font-size: 0.95rem; }
+    .level-grid { display: grid; gap: 12px; margin-bottom: 16px; }
+    .level-btn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 18px;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: left;
+    }
+    .level-btn:hover { border-color: var(--primary); transform: translateY(-2px); background: #f8fbff; }
+    .level-btn .lv-title { font-size: 1.05rem; font-weight: 800; color: var(--text); }
+    .level-btn .lv-desc { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+    .level-btn .lv-star { font-size: 1.2rem; }
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #3b82f6, #10b981);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+    .q-box {
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 18px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .q-type { font-size: 0.85rem; font-weight: 700; color: var(--primary); margin-bottom: 8px; }
+    .q-text { font-size: 1.65rem; font-weight: 800; margin-bottom: 10px; word-break: keep-all; }
+    .sound-btn {
+      background: #fef3c7;
+      color: #b45309;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .sound-btn:hover { background: #fde68a; }
+    .options { display: grid; gap: 10px; }
+    .opt-btn {
+      padding: 14px;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      background: #fff;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: #eff6ff; }
+    .opt-btn.correct { border-color: var(--success); background: #dcfce7; color: #166534; }
+    .opt-btn.wrong { border-color: var(--danger); background: #fee2e2; color: #991b1b; }
+    .feedback {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      text-align: center;
+      display: none;
+    }
+    .feedback.ok { display: block; background: #dcfce7; color: #166534; }
+    .feedback.no { display: block; background: #fee2e2; color: #991b1b; }
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 14px;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .btn.secondary { background: #e2e8f0; color: var(--text); }
+    .hidden { display: none !important; }
+    .result-score { font-size: 3rem; text-align: center; font-weight: 900; color: var(--primary); margin: 12px 0; }
+    .small-tip { font-size: 0.85rem; color: var(--muted); text-align: center; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- 메인 화면 -->
+    <div id="home-screen">
+      <h1>🚀 영어 마스터 챌린지</h1>
+      <p class="subtitle">완전 초보부터 고수 단계까지, 하나씩 클리어해 보세요!</p>
+      <div class="level-grid" id="level-list"></div>
+      <p class="small-tip">🔊 버튼을 누르면 영어 발음을 들을 수 있어요!</p>
+    </div>
+
+    <!-- 퀴즈 화면 -->
+    <div id="quiz-screen" class="hidden">
+      <div class="header">
+        <span class="badge" id="lv-badge">Lv.1</span>
+        <div class="stats">
+          <span id="hearts">❤️❤️❤️</span>
+          <span id="score">0점</span>
+        </div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+      <div class="q-box">
+        <div class="q-type" id="q-type">단어 뜻 고르기</div>
+        <div class="q-text" id="q-text">apple</div>
+        <button class="sound-btn" id="speak-btn">🔊 발음 듣기</button>
+      </div>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback"></div>
+      <button class="btn hidden" id="next-btn">다음 문제 ▶</button>
+      <button class="btn secondary" id="quit-btn">처음으로 돌아가기</button>
+    </div>
+
+    <!-- 결과 화면 -->
+    <div id="result-screen" class="hidden">
+      <h1 id="result-title">미션 완료! 🎉</h1>
+      <div class="result-score" id="result-score">5 / 5</div>
+      <p class="subtitle" id="result-msg">정말 멋져요! 다음 단계에 도전해 볼까요?</p>
+      <button class="btn" id="next-lv-btn">다음 단계 도전하기 🚀</button>
+      <button class="btn secondary" id="retry-btn">이 단계 다시 풀기</button>
+      <button class="btn secondary" id="home-btn">단계 선택으로</button>
+    </div>
+  </div>
+
+  <script>
+    const LEVELS = [
+      {
+        id: 1,
+        name: "Lv.1 완전 초보",
+        desc: "알파벳 소리 & 기초 단어 (동물·사물)",
+        questions: [
+          { type: "뜻 고르기", q: "apple", speak: "apple", a: "사과", opts: ["사과", "바나나", "포도", "우유"], tip: "A는 '애' 소리가 나요!" },
+          { type: "뜻 고르기", q: "dog", speak: "dog", a: "강아지", opts: ["고양이", "강아지", "토끼", "사자"], tip: "dog = 강아지" },
+          { type: "뜻 고르기", q: "car", speak: "car", a: "자동차", opts: ["자전거", "버스", "자동차", "기차"], tip: "car = 자동차" },
+          { type: "뜻 고르기", q: "water", speak: "water", a: "물", opts: ["불", "물", "바람", "주스"], tip: "water = 물" },
+          { type: "뜻 고르기", q: "happy", speak: "happy", a: "행복한", opts: ["슬픈", "화난", "피곤한", "행복한"], tip: "happy = 행복한" }
+        ]
+      },
+      {
+        id: 2,
+        name: "Lv.2 초급 탐험가",
+        desc: "동작 단어 & 생활 영어 표현",
+        questions: [
+          { type: "뜻 고르기", q: "run", speak: "run", a: "달리다", opts: ["걷다", "달리다", "자다", "먹다"], tip: "run = 달리다" },
+          { type: "뜻 고르기", q: "jump", speak: "jump", a: "점프하다", opts: ["앉다", "점프하다", "던지다", "잡다"], tip: "jump = 뛰어오르다" },
+          { type: "상황 표현", q: "Thank you!", speak: "Thank you!", a: "고마워요!", opts: ["미안해요!", "안녕히 가세요!", "고마워요!", "배고파요!"], tip: "고마울 때 쓰는 표현!" },
+          { type: "상황 표현", q: "I'm hungry.", speak: "I'm hungry.", a: "배고파요.", opts: ["목말라요.", "졸려요.", "배고파요.", "추워요."], tip: "hungry = 배고픈" },
+          { type: "뜻 고르기", q: "strong", speak: "strong", a: "강한", opts: ["약한", "강한", "느린", "작은"], tip: "strong = 힘이 센, 강한" }
+        ]
+      },
+      {
+        id: 3,
+        name: "Lv.3 중급 도전자",
+        desc: "짧은 문장 & 기초 문법 (be동사·일반동사)",
+        questions: [
+          { type: "빈칸 채우기", q: "I ___ a student.", speak: "I am a student.", a: "am", opts: ["am", "is", "are", "be"], tip: "I 뒤에는 항상 am!" },
+          { type: "빈칸 채우기", q: "She ___ soccer.", speak: "She plays soccer.", a: "plays", opts: ["play", "plays", "playing", "is play"], tip: "She(한 명) 뒤에는 동사에 -s를 붙여요!" },
+          { type: "뜻 고르기", q: "Open the door.", speak: "Open the door.", a: "문을 열어라.", opts: ["문을 닫아라.", "문을 열어라.", "창문을 봐라.", "앉아라."], tip: "open = 열다" },
+          { type: "빈칸 채우기", q: "They ___ my friends.", speak: "They are my friends.", a: "are", opts: ["am", "is", "are", "do"], tip: "They(여러 명) 뒤에는 are!" },
+          { type: "뜻 고르기", q: "What time is it?", speak: "What time is it?", a: "몇 시예요?", opts: ["어디 가요?", "누구예요?", "몇 시예요?", "뭐 해요?"], tip: "time = 시간" }
+        ]
+      },
+      {
+        id: 4,
+        name: "Lv.4 고수 마스터",
+        desc: "상황 대화 & 조금 긴 문장 해석",
+        questions: [
+          { type: "대화 완성", q: "A: How old are you?\nB: _______________", speak: "How old are you?", a: "I'm ten years old.", opts: ["I'm fine, thank you.", "I'm ten years old.", "It's sunny today.", "Yes, I do."], tip: "나이를 물을 때는 I'm __ years old." },
+          { type: "빈칸 채우기", q: "I went to the park ___.", speak: "I went to the park yesterday.", a: "yesterday", opts: ["tomorrow", "yesterday", "next week", "now"], tip: "went는 go의 과거형(갔다)이에요!" },
+          { type: "문장 뜻", q: "Do you like playing games?", speak: "Do you like playing games?", a: "게임하는 걸 좋아하니?", opts: ["게임하고 있니?", "게임할 수 있니?", "게임하는 걸 좋아하니?", "게임이 어렵니?"], tip: "Do you like ~? = ~을 좋아하니?" },
+          { type: "빈칸 채우기", q: "He ___ swimming right now.", speak: "He is swimming right now.", a: "is", opts: ["is", "are", "am", "do"], tip: "right now(지금) → 진행형(is + ~ing)" },
+          { type: "문장 뜻", q: "Can you help me, please?", speak: "Can you help me, please?", a: "저 좀 도와주실 수 있나요?", opts: ["잠깐 기다려 줄래요?", "저 좀 도와주실 수 있나요?", "같이 놀래요?", "집에 갈래요?"], tip: "Can you help me? = 도와줄 수 있어?" }
+        ]
+      }
+    ];
+
+    let cleared = JSON.parse(localStorage.getItem("eng_cleared") || "{}");
+    let currentLvIdx = 0;
+    let qIdx = 0;
+    let score = 0;
+    let hearts = 3;
+    let correctCount = 0;
+
+    const homeScreen = document.getElementById("home-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultScreen = document.getElementById("result-screen");
+
+    function speak(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = 0.9;
+      window.speechSynthesis.speak(u);
+    }
+
+    function renderHome() {
+      const list = document.getElementById("level-list");
+      list.innerHTML = "";
+      LEVELS.forEach((lv, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "level-btn";
+        btn.innerHTML = `
+          <div>
+            <div class="lv-title">${lv.name}</div>
+            <div class="lv-desc">${lv.desc}</div>
+          </div>
+          <div class="lv-star">${cleared[lv.id] ? "⭐" : "▶"}</div>
+        `;
+        btn.onclick = () => startLevel(idx);
+        list.appendChild(btn);
+      });
+      homeScreen.classList.remove("hidden");
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.add("hidden");
+    }
+
+    function startLevel(idx) {
+      currentLvIdx = idx;
+      qIdx = 0;
+      score = 0;
+      hearts = 3;
+      correctCount = 0;
+      homeScreen.classList.add("hidden");
+      resultScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const lv = LEVELS[currentLvIdx];
+      const item = lv.questions[qIdx];
+      document.getElementById("lv-badge").textContent = lv.name;
+      document.getElementById("hearts").textContent = "❤️".repeat(hearts) + "🖤".repeat(3 - hearts);
+      document.getElementById("score").textContent = `${score}점`;
+      document.getElementById("progress").style.width = `${(qIdx / lv.questions.length) * 100}%`;
+      document.getElementById("q-type").textContent = `${qIdx + 1}/${lv.questions.length} · ${item.type}`;
+      document.getElementById("q-text").innerText = item.q;
+
+      const speakBtn = document.getElementById("speak-btn");
+      speakBtn.onclick = () => speak(item.speak);
+
+      const optsDiv = document.getElementById("options");
+      optsDiv.innerHTML = "";
+      const fb = document.getElementById("feedback");
+      fb.className = "feedback";
+      fb.textContent = "";
+      document.getElementById("next-btn").classList.add("hidden");
+
+      item.opts.forEach(opt => {
+        const b = document.createElement("button");
+        b.className = "opt-btn";
+        b.textContent = opt;
+        b.onclick = () => checkAnswer(b, opt, item);
+        optsDiv.appendChild(b);
+      });
+    }
+
+    function checkAnswer(btn, chosen, item) {
+      const all = document.querySelectorAll(".opt-btn");
+      all.forEach(b => b.disabled = true);
+      const fb = document.getElementById("feedback");
+
+      if (chosen === item.a) {
+        btn.classList.add("correct");
+        score += 20;
+        correctCount++;
+        fb.textContent = `정답이에요! 🎉 (${item.tip})`;
+        fb.className = "feedback ok";
+        speak(item.speak);
+      } else {
+        btn.classList.add("wrong");
+        hearts = Math.max(0, hearts - 1);
+        all.forEach(b => { if (b.textContent === item.a) b.classList.add("correct"); });
+        fb.textContent = `아쉬워요! 정답은 "${item.a}" (${item.tip})`;
+        fb.className = "feedback no";
+      }
+
+      document.getElementById("hearts").textContent = "❤️".repeat(hearts) + "🖤".repeat(3 - hearts);
+      document.getElementById("score").textContent = `${score}점`;
+      document.getElementById("next-btn").classList.remove("hidden");
+    }
+
+    document.getElementById("next-btn").onclick = () => {
+      const lv = LEVELS[currentLvIdx];
+      qIdx++;
+      if (hearts === 0 || qIdx >= lv.questions.length) {
+        showResult();
+      } else {
+        renderQuestion();
+      }
+    };
+
+    function showResult() {
+      const lv = LEVELS[currentLvIdx];
+      document.getElementById("progress").style.width = "100%";
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+      document.getElementById("result-score").textContent = `${correctCount} / ${lv.questions.length}`;
+
+      const nextLvBtn = document.getElementById("next-lv-btn");
+      if (hearts > 0 && correctCount >= 3) {
+        cleared[lv.id] = true;
+        localStorage.setItem("eng_cleared", JSON.stringify(cleared));
+        document.getElementById("result-title").textContent = `${lv.name} 클리어! 🎉`;
+        document.getElementById("result-msg").textContent = "대단해요! 다음 단계로 올라갈 준비 완료!";
+        nextLvBtn.classList.toggle("hidden", currentLvIdx >= LEVELS.length - 1);
+      } else {
+        document.getElementById("result-title").textContent = "한 번 더 도전! 💪";
+        document.getElementById("result-msg").textContent = "조금만 더 연습하면 꼭 클리어할 수 있어요!";
+        nextLvBtn.classList.add("hidden");
+      }
+    }
+
+    document.getElementById("next-lv-btn").onclick = () => startLevel(currentLvIdx + 1);
+    document.getElementById("retry-btn").onclick = () => startLevel(currentLvIdx);
+    document.getElementById("quit-btn").onclick = renderHome;
+    document.getElementById("home-btn").onclick = renderHome;
+
+    renderHome();
+  </script>
+</body>
+</html>
