@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>뻘맨 영어 미션 배틀</title>
+  <style>
+    :root { --bg:#071b14; --panel:#0f2c22; --edge:#22c55e; --gold:#facc15; --ok:#22c55e; --no:#ef4444; --txt:#f0fdf4; }
+    *{box-sizing:border-box;margin:0;padding:0;font-family:'Apple SD Gothic Neo',sans-serif;-webkit-tap-highlight-color:transparent}
+    body{min-height:100vh;background:radial-gradient(circle at top,#166534,var(--bg) 70%);color:var(--txt);display:flex;justify-content:center;align-items:center;padding:14px}
+    .app{width:100%;max-width:520px;background:rgba(7,27,20,.95);border:2px solid rgba(74,222,128,.45);border-radius:22px;padding:18px}
+    .row{display:flex;justify-content:space-between;gap:8px;margin-bottom:12px;font-weight:800;font-size:.9rem}
+    .pill{background:var(--panel);padding:6px 12px;border-radius:999px;color:var(--gold)}
+    h1{text-align:center;font-size:1.55rem;margin-bottom:6px}
+    .sub{text-align:center;color:#a7f3d0;font-size:.88rem;margin-bottom:14px}
+    .list,.opts{display:grid;gap:9px}
+    .card,.opt{background:var(--panel);color:var(--txt);border:2px solid #1f513f;border-radius:14px;padding:13px 14px;font-weight:800;cursor:pointer;text-align:left}
+    .card{display:flex;justify-content:space-between;align-items:center}
+    .opt{text-align:center;font-size:1rem}
+    .opt.ok{border-color:var(--ok);background:rgba(34,197,94,.22)}
+    .opt.no{border-color:var(--no);background:rgba(239,68,68,.22)}
+    .arena{background:linear-gradient(180deg,#15803d,#071b14);border-radius:16px;padding:12px;margin-bottom:12px}
+    .bars{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;font-size:.8rem;font-weight:800}
+    .bar{height:9px;background:rgba(255,255,255,.18);border-radius:999px;overflow:hidden;margin-top:4px}
+    .fill{height:100%;transition:width .25s}
+    .hero{background:#4ade80}.boss{background:#f97316}
+    .stage{display:flex;justify-content:space-around;align-items:center;font-size:3.2rem;padding:4px 0}
+    .vs{font-size:1.1rem;color:var(--gold);font-weight:900}
+    .qbox{background:var(--panel);border-radius:16px;padding:14px;text-align:center;margin-bottom:12px}
+    .qword{font-size:1.5rem;font-weight:900;margin:6px 0 10px;white-space:pre-line}
+    .btn{width:100%;margin-top:9px;padding:12px;border:none;border-radius:13px;font-weight:900;font-size:1rem;cursor:pointer;background:linear-gradient(90deg,#16a34a,#eab308);color:#071b14}
+    .btn.ghost{background:var(--panel);color:#a7f3d0;border:1px solid #1f513f}
+    .mini{background:#1f513f;color:#fff;border:none;padding:7px 12px;border-radius:999px;font-weight:800;cursor:pointer}
+    .mini.gold{background:var(--gold);color:#071b14}
+    .msg{margin-top:10px;padding:10px;border-radius:12px;text-align:center;font-weight:800;font-size:.9rem;display:none}
+    .msg.show{display:block;background:rgba(255,255,255,.1)}
+    .hide{display:none!important}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div id="v-lobby">
+      <div class="row"><span class="pill" id="rank">🟢 쫄쫄이 연습생</span><span class="pill" id="xp">⭐ 0 XP</span></div>
+      <h1>🦸‍♂️ 뻘맨 영어 미션 배틀</h1>
+      <p class="sub">엉뚱한 미션과 영어로 빌런을 격파하세요!</p>
+      <div class="list" id="stages"></div>
+    </div>
+
+    <div id="v-battle" class="hide">
+      <div class="row"><span class="pill" id="m-title">MISSION 1</span><span class="pill" id="combo">🔥 0</span></div>
+      <div class="arena">
+        <div class="bars">
+          <div>뻘맨 <span id="hp-txt">100</span><div class="bar"><div class="fill hero" id="hp-bar" style="width:100%"></div></div></div>
+          <div><span id="boss-txt">빌런</span> <span id="bhp-txt">100</span><div class="bar"><div class="fill boss" id="bhp-bar" style="width:100%"></div></div></div>
+        </div>
+        <div class="stage"><span>🦸‍♂️</span><span class="vs">VS</span><span id="boss-emo">🤡</span></div>
+      </div>
+      <div class="qbox">
+        <div id="q-tag" style="color:#4ade80;font-size:.8rem;font-weight:800"></div>
+        <div class="qword" id="q-word"></div>
+        <button class="mini gold" id="s-norm">🔊 발음</button>
+        <button class="mini" id="s-slow">🐢 느리게</button>
+      </div>
+      <div class="opts" id="opts"></div>
+      <div class="msg" id="msg"></div>
+      <button class="btn hide" id="next">다음 미션 ▶</button>
+      <button class="btn ghost" id="to-lobby">본부로</button>
+    </div>
+
+    <div id="v-end" class="hide" style="text-align:center">
+      <h1 id="end-title">미션 완료!</h1>
+      <div id="end-xp" style="font-size:2.4rem;font-weight:900;color:var(--gold);margin:14px 0">+0 XP</div>
+      <button class="btn" id="retry">재도전</button>
+      <button class="btn ghost" id="end-lobby">본부로</button>
+    </div>
+  </div>
+
+  <script>
+    const MISSIONS = [
+      { id:1, name:"M1. 체육관 뻘짓 훈련", boss:"삐에로 코치", emo:"🤡", qs:[
+        {t:"동작",q:"jump",a:"점프하다",o:["점프하다","숨다","눕다","던지다"]},
+        {t:"동작",q:"fall",a:"넘어지다",o:["달리다","넘어지다","웃다","잡다"]},
+        {t:"동작",q:"spin",a:"빙글빙글 돌다",o:["멈추다","빙글빙글 돌다","기다","먹다"]},
+        {t:"리액션",q:"oops",a:"앗, 실수!",o:["
