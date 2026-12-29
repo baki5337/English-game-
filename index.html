@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="뻘맨 영어 아케이드" />
+  <title>뻘맨 영어 아케이드</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { width: 100%; min-height: 100%; touch-action: manipulation; }
+    body {
+      background: radial-gradient(circle at top, #15803d 0%, #071b14 72%);
+      color: #f0fdf4;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 12px;
+    }
+    button, input { font-family: inherit; touch-action: manipulation; }
+    button { cursor: pointer; position: relative; z-index: 2; }
+    .wrap {
+      width: 100%;
+      max-width: 540px;
+      background: rgba(9, 33, 24, 0.97);
+      border: 2px solid #4ade80;
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+    }
+    .hud { display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; margin-bottom: 10px; }
+    .chip {
+      background: #144230;
+      border: 1px solid #34d399;
+      color: #fde047;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+    .status-bar {
+      text-align: center;
+      font-size: 12px;
+      color: #86efac;
+      background: #0a2218;
+      border: 1px solid #235c44;
+      border-radius: 999px;
+      padding: 5px 10px;
+      margin-bottom: 10px;
+    }
+    h1 { text-align: center; font-size: 22px; margin-bottom: 4px; }
+    .sub { text-align: center; color: #bbf7d0; font-size: 13px; margin-bottom: 12px; }
+    .section-title { font-size: 13px; font-weight: 800; color: #86efac; margin: 10px 0 6px; }
+    .pack-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .pack-btn {
+      padding: 11px 8px;
+      border-radius: 12px;
+      border: 2px solid #235c44;
+      background: #0e2e21;
+      color: #dcfce7;
+      font-weight: 800;
+      font-size: 13px;
+    }
+    .pack-btn.active { border-color: #fde047; background: #195438; color: #fde047; }
+    .pack-btn.custom { grid-column: 1 / -1; border-color: #38bdf8; color: #bae6fd; }
+    .pack-btn.custom.active { border-color: #fde047; background: #0c4a6e; color: #fde047; }
+    .mode-card {
+      width: 100%;
+      text-align: left;
+      background: linear-gradient(135deg, #164e37, #0b261b);
+      border: 2px solid #34d399;
+      border-radius: 16px;
+      padding: 14px;
+      color: #fff;
+      margin-bottom: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .mode-card.editor { background: linear-gradient(135deg, #075985, #082f49); border-color: #38bdf8; }
+    .mode-card.spell { background: linear-gradient(135deg, #713f12, #291d08); border-color: #facc15; }
+    .mode-card strong { display: block; font-size: 15px; }
+    .mode-card span { font-size: 12px; color: #dcfce7; }
+    .bar-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: space-between;
+      align-items: center;
+      background: #0a2218;
+      padding: 8px 12px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .btn-mini {
+      border: none;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-weight: 800;
+      font-size: 12px;
+      background: #334155;
+      color: #fff;
+    }
+    .btn-mini.gold { background: #facc15; color: #071b14; }
+    .btn-mini.red { background: #dc2626; color: #fff; }
+    .form-box { background: #0a2218; border: 1px solid #34d399; border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+    .input-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; margin-bottom: 8px; }
+    .inp {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #34d399;
+      background: #0f2e22;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .word-list { max-height: 220px; overflow-y: auto; display: grid; gap: 6px; margin-top: 8px; }
+    .word-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #144230;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .sky {
+      position: relative;
+      height: 280px;
+      background: linear-gradient(180deg, #064e3b 0%, #0f172a 100%);
+      border: 2px solid #34d399;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .falling {
+      position: absolute;
+      top: -40px;
+      transform: translateX(-50%);
+      background: #fde047;
+      color: #071b14;
+      font-weight: 900;
+      font-size: 20px;
+      padding: 7px 14px;
+      border-radius: 999px;
+    }
+    .baskets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .basket {
+      padding: 13px 6px;
+      border-radius: 14px;
+      border: 2px solid #4ade80;
+      background: #14532d;
+      color: #fff;
+      font-weight: 900;
+      font-size: 15px;
+    }
+    .basket.flash-ok { background: #16a34a; border-color: #fde047; }
+    .basket.flash-no { background: #dc2626; }
+    .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+    .card {
+      height: 76px;
+      border-radius: 12px;
+      border: 2px solid #34d399;
+      background: #14532d;
+      color: #fff;
+      font-weight: 900;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4px;
+    }
+    .card.open { background: #facc15; color: #071b14; border-color: #fff; }
+    .card.done { background: #15803d; border-color: #86efac; opacity: 0.72; }
+    .mission-banner { background: #0a2218; border: 2px solid #facc15; border-radius: 14px; padding: 12px; text-align: center; margin-bottom: 10px; }
+    .bubbles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 10px; }
+    .bubble {
+      padding: 16px 10px;
+      border-radius: 16px;
+      border: 2px solid #4ade80;
+      background: #113b27;
+      color: #fff;
+      font-size: 19px;
+      font-weight: 900;
+    }
+    .bubble.pop-ok { background: #16a34a; }
+    .bubble.pop-no { background: #dc2626; }
+    .slots { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin: 12px 0; }
+    .slot {
+      min-width: 40px;
+      height: 48px;
+      padding: 0 8px;
+      border-radius: 11px;
+      border: 2px dashed #4ade80;
+      background: #0d2b1f;
+      color: #fde047;
+      font-size: 22px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .slot.filled { border-style: solid; border-color: #fde047; background: #165237; }
+    .slot.wrong { border-color: #f87171; background: #7f1d1d; color: #fecaca; }
+    .letters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+    .letter-btn {
+      padding: 14px 6px;
+      border-radius: 12px;
+      border: 2px solid #facc15;
+      background: #18432f;
+      color: #fff;
+      font-size: 20px;
+      font-weight: 900;
+    }
+    .letter-btn:disabled { opacity: 0.25; }
+    .spell-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .action-btn { padding: 11px; border-radius: 12px; border: none; font-weight: 900; font-size: 14px; background: #334155; color: #fff; }
+    .feedback { min-height: 26px; text-align: center; font-weight: 900; font-size: 14px; color: #fde047; margin-bottom: 8px; }
+    .hide { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hud">
+      <span class="chip" id="hudRank">뻘맨 초보</span>
+      <span class="chip" id="hudScore">0점</span>
+      <span class="chip" id="hudLearned">0 익힘</span>
+    </div>
+    <div class="status-bar" id="statusBar">터치 준비 완료 · 버튼을 눌러 보세요</div>
+
+    <div id="screenLobby">
+      <h1>뻘맨 영어 아케이드</h1>
+      <p class="sub">초3 64단어 · 내 단어장 · 중복 방지 · 알파벳 퍼즐</p>
+
+      <div class="section-title">1. 단어팩 고르기</div>
+      <div class="pack-row" id="packRow">
+        <button class="pack-btn active" type="button" data-pack="animal">동물·자연 (16)</button>
+        <button class="pack-btn" type="button" data-pack="school">학교·일상 (16)</button>
+        <button class="pack-btn" type="button" data-pack="food">음식·감정 (16)</button>
+        <button class="pack-btn" type="button" data-pack="action">액션·뻘맨 (16)</button>
+        <button class="pack-btn custom" type="button" data-pack="custom">내 단어장 (0개)</button>
+      </div>
+
+      <button class="mode-card editor" type="button" data-action="openEditor">
+        <div><strong>내 단어장 편집 (직접 입력)</strong><span id="customCountText">직접 만든 단어로 게임할 수 있어요!</span></div>
+        <span>▶</span>
+      </button>
+
+      <div class="section-title">2. 미니게임 선택</div>
+      <button class="mode-card spell" type="button" data-action="startSpell">
+        <div><strong>알파벳 퍼즐 (단어 완성)</strong><span>뜻을 보고 섞인 알파벳을 눌러 frog 같은 단어를 완성!</span></div>
+        <span>▶</span>
+      </button>
+      <button class="mode-card" type="button" data-action="startCatch">
+        <div><strong>하늘에서 단어 낚아채기</strong><span>겹치지 않고 한 바퀴 쭉 내려와요!</span></div>
+        <span>▶</span>
+      </button>
+      <button class="mode-card" type="button" data-action="startPop">
+        <div><strong>뻘맨 버블 슈터</strong><span>미션 뜻에 맞는 영어 폭탄 8개를 빠르게 터뜨리기!</span></div>
+        <span>▶</span>
+      </button>
+      <button class="mode-card" type="button" data-action="startMemory">
+        <div><strong>스피드 짝맞추기</strong><span>영어 ↔ 한글 카드를 뒤집어 콤보로 짝 맞추기!</span></div>
+        <span>▶</span>
+      </button>
+    </div>
+
+    <div id="screenEditor" class="hide">
+      <div class="bar-top">
+        <span>내 단어장 만들기</span>
+        <button class="btn-mini" type="button" data-action="backLobby">완료</button>
+      </div>
+      <div class="form-box">
+        <div class="input-row">
+          <input class="inp" id="inEn" type="text" placeholder="영어 (예: frog)" />
+          <input class="inp" id="inKo" type="text" placeholder="뜻 (예: 개구리)" />
+          <button class="btn-mini gold" type="button" data-action="addWord" style="padding:10px 14px;">추가</button>
+        </div>
+        <div style="font-size:12px;color:#86efac;margin-bottom:4px;">저장된 내 단어 (<span id="editorCount">0</span>개) · 최소 3개 이상이면 게임 가능</div>
+        <div class="word-list" id="wordList"></div>
+      </div>
+      <button class="btn-mini red" type="button" data-action="clearCustom" style="width:100%;padding:10px;border-radius:12px;">내 단어장 전체 비우기</button>
+    </div>
+
+    <div id="screenSpell" class="hide">
+      <div class="bar-top">
+        <span id="spellProgress">0 / 8</span>
+        <span id="spellCombo">0 콤보</span>
+        <div>
+          <button class="btn-mini gold" type="button" data-action="saySpell">힌트</button>
+          <button class="btn-mini" type="button" data-action="backLobby">나가기</button>
+        </div>
+      </div>
+      <div class="mission-banner">
+        <div style="font-size:12px;color:#86efac;font-weight:800;">이 뜻의 영어 단어를 완성하세요!</div>
+        <div id="spellMeaning" style="font-size:24px;font-weight:900;margin-top:4px;">개구리</div>
+        <div class="slots" id="spellSlots"></div>
+      </div>
+      <div class="feedback" id="spellMsg">알파벳 버튼을 순서대로 눌러 단어를 만들어 봐요!</div>
+      <div class="letters" id="spellLetters"></div>
+      <div class="spell-actions">
+        <button class="action-btn" type="button" data-action="undoSpell">한 글자 지우기</button>
+        <button class="action-btn" type="button" data-action="resetSpell">다시 고르기</button>
+      </div>
+    </div>
+
+    <div id="screenCatch" class="hide">
+      <div class="bar-top">
+        <span id="catchHp">♥♥♥</span>
+        <span id="catchRemain">남은 0개</span>
+        <span id="catchCombo">0</span>
+        <div>
+          <button class="btn-mini gold" type="button" data-action="sayCatch">발음</button>
+          <button class="btn-mini" type="button" data-action="backLobby">나가기</button>
+        </div>
+      </div>
+      <div class="sky" id="sky"></div>
+      <div class="feedback" id="catchMsg">단어가 떨어지기 전에 뜻 바구니를 눌러요!</div>
+      <div class="baskets" id="baskets"></div>
+    </div>
+
+    <div id="screenPop" class="hide">
+      <div class="bar-top">
+        <span id="popProgress">0 / 8</span>
+        <span id="popCombo">0 콤보</span>
+        <div>
+          <button class="btn-mini gold" type="button" data-action="sayPop">힌트</button>
+          <button class="btn-mini" type="button" data-action="backLobby">나가기</button>
+        </div>
+      </div>
+      <div class="mission-banner">
+        <div style="font-size:12px;color:#86efac;font-weight:800;">뻘맨 지령</div>
+        <div id="popPrompt" style="font-size:22px;font-weight:900;margin-top:4px;">달리다</div>
+      </div>
+      <div class="feedback" id="popMsg">맞는 영어 버블을 터뜨리세요!</div>
+      <div class="bubbles" id="bubbles"></div>
+    </div>
+
+    <div id="screenMemory" class="hide">
+      <div class="bar-top">
+        <span id="memPairs">0 / 6 짝</span>
+        <span id="memTries">시도: 0</span>
+        <button class="btn-mini" type="button" data-action="backLobby">나가기</button>
+      </div>
+      <div class="feedback" id="memMsg">영어와 한글 뜻을 짝맞춰 보세요!</div>
+      <div class="cards" id="cards"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var PACKS = {
+        animal: { words: [["lion","사자"],["tiger","호랑이"],["bear","곰"],["frog","개구리"],["duck","오리"],["whale","고래"],["eagle","독수리"],["snake","뱀"],["tree","나무"],["river","강"],["cloud","구름"],["star","별"],["rain","비"],["wind","바람"],["stone","돌"],["island","섬"]] },
+        school: { words: [["pencil","연필"],["eraser","지우개"],["window","창문"],["chair","의자"],["library","도서관"],["friend","친구"],["morning","아침"],["evening","저녁"],["clock","시계"],["ticket","표"],["bridge","다리"],["market","시장"],["pocket","주머니"],["mirror","거울"],["blanket","담요"],["key","열쇠"]] },
+        food: { words: [["cheese","치즈"],["cookie","쿠키"],["lemon","레몬"],["peach","복숭아"],["soup","수프"],["honey","꿀"],["hungry","배고픈"],["thirsty","목마른"],["brave","용감한"],["shy","부끄러운"],["proud","자랑스러운"],["tired","피곤한"],["angry","화난"],["excited","신난"],["lucky","운 좋은"],["kind","친절한"]] },
+        action: { words: [["jump","점프하다"],["spin","돌다"],["freeze","얼음!"],["shout","소리치다"],["whisper","속삭이다"],["climb","오르다"],["crawl","기어가다"],["hide","숨다"],["chase","쫓아가다"],["escape","도망치다"],["cheer","응원하다"],["trick","속임수"],["rescue","구출하다"],["blast","폭발하다"],["victory","승리"],["mission","미션"]] }
+      };
+      var ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+      var customWords = [];
+      try { customWords = JSON.parse(localStorage.getItem("ppeol_custom_words_v2") || "[]"); } catch (e) { customWords = []; }
+
+      var currentPack = "animal", score = 0, learned = {}, timerId = null, fallY = 0;
+      var deckQueue = [], catchTarget = null, catchHp = 3, catchCombo = 0;
+      var popQueue = [], popTarget = null, popCount = 0, popTotal = 8, popCombo = 0;
+      var spellQueue = [], spellTarget = null, spellLettersClean = "", spellPicked = [], spellCount = 0, spellTotal = 8, spellCombo = 0, spellLock = false;
+      var memFirst = null, memLock = false, memMatched = 0, memTotalPairs = 6, memTries = 0;
+      var lastTapAt = 0, lastActionKey = "", lastActionAt = 0;
+
+      function setStatus(msg) {
+        var el = document.getElementById("statusBar");
+        if (el) el.textContent = msg;
+      }
+      function getAllWords() {
+        var all = [];
+        Object.keys(PACKS).forEach(function (k) { PACKS[k].words.forEach(function (w) { all.push(w); }); });
+        customWords.forEach(function (w) { all.push(w); });
+        return all;
+      }
+      function poolWords() { return currentPack === "custom" ? customWords : PACKS[currentPack].words; }
+      function saveCustom() { try { localStorage.setItem("ppeol_custom_words_v2", JSON.stringify(customWords)); } catch (e) {} }
+      function shuffle(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+        return a;
+      }
+      function speak(txt) {
+        try {
+          if (!window.speechSynthesis) return;
+          window.speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(String(txt || "").trim());
+          u.lang = "en-US"; u.rate = 0.92;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+      function markLearned(en) { if (en) { learned[en] = true; updateHud(); } }
+      function updateHud() {
+        var cnt = Object.keys(learned).length;
+        document.getElementById("hudScore").textContent = score + "점";
+        document.getElementById("hudLearned").textContent = cnt + " 익힘";
+        var rank = "뻘맨 초보";
+        if (cnt >= 48) rank = "전설의 뻘맨";
+        else if (cnt >= 24) rank = "초록 히어로";
+        else if (cnt >= 10) rank = "뻘크루 대원";
+        document.getElementById("hudRank").textContent = rank;
+      }
+      function showScreen(id) {
+        clearInterval(timerId);
+        ["screenLobby","screenEditor","screenSpell","screenCatch","screenPop","screenMemory"].forEach(function (s) {
+          document.getElementById(s).classList.toggle("hide", s !== id);
+        });
+      }
+      function syncPackButtons() {
+        document.querySelectorAll(".pack-btn").forEach(function (b) {
+          var p = b.getAttribute("data-pack");
+          b.classList.toggle("active", p === currentPack);
+          if (p === "custom") b.textContent = "내 단어장 (" + customWords.length + "개)";
+        });
+        document.getElementById("customCountText").textContent = "현재 " + customWords.length + "개 저장됨 · 추가/삭제 가능";
+      }
+      function backLobby() { showScreen("screenLobby"); syncPackButtons(); setStatus("로비로 돌아왔어요."); }
+
+      function renderEditorList() {
+        document.getElementById("editorCount").textContent = customWords.length;
+        var list = document.getElementById("wordList");
+        list.innerHTML = "";
+        if (!customWords.length) {
+          list.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:14px;font-size:13px;">위에서 영어와 뜻을 입력해 추가해 보세요!</div>';
+          return;
+        }
+        customWords.forEach(function (w, idx) {
+          var div = document.createElement("div"); div.className = "word-item";
+          div.innerHTML = "<span>" + w[0] + " = " + w[1] + "</span>";
+          var del = document.createElement("button"); del.type = "button"; del.className = "btn-mini red"; del.textContent = "삭제";
+          del.setAttribute("data-del-idx", String(idx));
+          div.appendChild(del); list.appendChild(div);
+        });
+      }
+      function openEditor() { showScreen("screenEditor"); renderEditorList(); setStatus("내 단어장 편집 화면"); }
+
+      function startSpell() {
+        var list = poolWords().filter(function (w) { return /[A-Za-z]{2,}/.test(w[0]); });
+        if (!list.length) { alert("영문 단어가 있는 단어팩을 선택해 주세요!"); return; }
+        spellQueue = shuffle(list); spellTotal = Math.min(8, list.length); spellCount = 0; spellCombo = 0;
+        showScreen("screenSpell"); nextSpellRound(); setStatus("알파벳 퍼즐 시작!");
+      }
+      function nextSpellRound() {
+        if (spellCount >= spellTotal) { alert("스펠링 퍼즐 클리어! 점수: " + score + "점"); return backLobby(); }
+        if (!spellQueue.length) spellQueue = shuffle(poolWords());
+        spellTarget = spellQueue.pop();
+        spellLettersClean = (spellTarget[0].match(/[A-Za-z]/g) || []).join("").toUpperCase();
+        spellPicked = []; spellLock = false;
+        document.getElementById("spellProgress").textContent = spellCount + " / " + spellTotal;
+        document.getElementById("spellCombo").textContent = spellCombo + " 콤보";
+        document.getElementById("spellMeaning").textContent = spellTarget[1];
+        document.getElementById("spellMsg").textContent = "알파벳을 순서대로 눌러 '" + spellTarget[1] + "'를 완성하세요!";
+        buildSpellBoard();
+      }
+      function buildSpellBoard() {
+        var slotsBox = document.getElementById("spellSlots"); slotsBox.innerHTML = "";
+        for (var i = 0; i < spellLettersClean.length; i++) {
+          var s = document.createElement("div"); s.className = "slot"; s.textContent = "_"; slotsBox.appendChild(s);
+        }
+        var targetChars = spellLettersClean.split("");
+        var extraCount = Math.max(4, Math.min(8, 12 - targetChars.length));
+        var pool = targetChars.slice();
+        while (pool.length < targetChars.length + extraCount) pool.push(ALPHABET[Math.floor(Math.random() * ALPHABET.length)]);
+        var lettersBox = document.getElementById("spellLetters"); lettersBox.innerHTML = "";
+        shuffle(pool).forEach(function (ch) {
+          var btn = document.createElement("button"); btn.type = "button"; btn.className = "letter-btn"; btn.textContent = ch;
+          btn.setAttribute("data-spell-ch", ch);
+          lettersBox.appendChild(btn);
+        });
+      }
+      function undoSpellLetter() {
+        if (spellLock || !spellPicked.length) return;
+        var last = spellPicked.pop(); last.btn.disabled = false;
+        var s = document.getElementById("spellSlots").children[spellPicked.length];
+        s.textContent = "_"; s.classList.remove("filled", "wrong");
+      }
+      function resetSpellRound() {
+        spellPicked = []; spellLock = false;
+        var slots = document.getElementById("spellSlots").children;
+        for (var i = 0; i < slots.length; i++) { slots[i].textContent = "_"; slots[i].classList.remove("filled", "wrong"); }
+        var btns = document.getElementById("spellLetters").children;
+        for (var j = 0; j < btns.length; j++) btns[j].disabled = false;
+      }
+
+      function startCatch() {
+        var list = poolWords();
+        if (list.length < 3) { alert("단어가 최소 3개 이상 필요해요!"); return; }
+        catchHp = 3; catchCombo = 0; deckQueue = shuffle(list);
+        showScreen("screenCatch"); spawnCatchWord(); setStatus("하늘에서 단어 낚아채기 시작!");
+      }
+      function spawnCatchWord() {
+        clearInterval(timerId);
+        if (catchHp <= 0) { alert("게임 오버! 점수: " + score + "점"); return backLobby(); }
+        if (!deckQueue.length) { alert("한 바퀴 완주! 다시 섞어서 시작해요."); deckQueue = shuffle(poolWords()); }
+        catchTarget = deckQueue.pop(); fallY = 0;
+        var sky = document.getElementById("sky");
+        sky.innerHTML = '<div class="falling" id="fallEl" style="left:50%;">' + catchTarget[0] + "</div>";
+        speak(catchTarget[0]);
+        var distractors = shuffle(getAllWords().filter(function (w) { return w[1] !== catchTarget[1]; })).slice(0, 2);
+        var bBox = document.getElementById("baskets"); bBox.innerHTML = "";
+        shuffle([catchTarget, distractors[0], distractors[1]]).forEach(function (ch) {
+          var btn = document.createElement("button"); btn.type = "button"; btn.className = "basket"; btn.textContent = ch[1];
+          btn.setAttribute("data-catch-ko", ch[1]);
+          bBox.appendChild(btn);
+        });
+        document.getElementById("catchHp").textContent = "♥".repeat(catchHp);
+        document.getElementById("catchRemain").textContent = "남은 " + (deckQueue.length + 1) + "개";
+        document.getElementById("catchCombo").textContent = catchCombo + " 콤보";
+        var speed = Math.max(1.2, 2.2 - catchCombo * 0.1);
+        timerId = setInterval(function () {
+          fallY += speed;
+          var el = document.getElementById("fallEl");
+          if (!el) return;
+          el.style.top = fallY + "px";
+          if (fallY > 235) {
+            clearInterval(timerId); catchHp--; catchCombo = 0;
+            document.getElementById("catchMsg").textContent = "놓쳤어요! " + catchTarget[0] + " = " + catchTarget[1];
+            setTimeout(spawnCatchWord, 800);
+          }
+        }, 45);
+      }
+
+      function startPop() {
+        var list = poolWords();
+        if (list.length < 3) { alert("단어가 최소 3개 이상 필요해요!"); return; }
+        popQueue = shuffle(list); popTotal = Math.min(8, list.length); popCount = 0; popCombo = 0;
+        showScreen("screenPop"); nextPopRound(); setStatus("뻘맨 버블 슈터 시작!");
+      }
+      function nextPopRound() {
+        if (popCount >= popTotal) { alert("미션 클리어! 점수: " + score + "점"); return backLobby(); }
+        popTarget = popQueue.pop();
+        var picks = shuffle(getAllWords().filter(function (w) { return w[0] !== popTarget[0]; })).slice(0, 5);
+        document.getElementById("popProgress").textContent = popCount + " / " + popTotal;
+        document.getElementById("popCombo").textContent = popCombo + " 콤보";
+        document.getElementById("popPrompt").textContent = popTarget[1];
+        var box = document.getElementById("bubbles"); box.innerHTML = "";
+        shuffle([popTarget].concat(picks)).forEach(function (w) {
+          var b = document.createElement("button"); b.type = "button"; b.className = "bubble"; b.textContent = w[0];
+          b.setAttribute("data-pop-en", w[0]); b.setAttribute("data-pop-ko", w[1]);
+          box.appendChild(b);
+        });
+      }
+
+      function startMemory() {
+        var list = poolWords();
+        if (list.length < 3) { alert("단어가 최소 3개 이상 필요해요!"); return; }
+        memFirst = null; memLock = false; memMatched = 0; memTries = 0; memTotalPairs = Math.min(6, list.length);
+        showScreen("screenMemory");
+        var chosen = shuffle(list).slice(0, memTotalPairs), deck = [];
+        chosen.forEach(function (w, i) { deck.push({ pair: i, text: w[0], say: w[0] }); deck.push({ pair: i, text: w[1], say: null }); });
+        document.getElementById("memPairs").textContent = "0 / " + memTotalPairs + " 짝";
+        document.getElementById("memTries").textContent = "시도: 0";
+        var box = document.getElementById("cards"); box.innerHTML = "";
+        shuffle(deck).forEach(function (item, idx) {
+          var c = document.createElement("button"); c.type = "button"; c.className = "card"; c.textContent = "?";
+          c.setAttribute("data-mem-pair", String(item.pair));
+          c.setAttribute("data-mem-text", item.text);
+          c.setAttribute("data-mem-say", item.say || "");
+          c.setAttribute("data-mem-idx", String(idx));
+          box.appendChild(c);
+        });
+        setStatus("스피드 짝맞추기 시작!");
+      }
+
+      function handleTap(target) {
+        var el = target && target.nodeType === 1 ? target : (target && target.parentElement);
+        var btn = el && el.closest ? el.closest("button") : null;
+        if (!btn || btn.disabled) return;
+
+        var now = Date.now();
+        var actionKey = (btn.getAttribute("data-action") || "") + "|" + (btn.getAttribute("data-pack") || "") + "|" + (btn.getAttribute("data-spell-ch") || "") + "|" + (btn.getAttribute("data-catch-ko") || "") + "|" + (btn.getAttribute("data-pop-en") || "") + "|" + (btn.getAttribute("data-mem-idx") || "") + "|" + (btn.getAttribute("data-del-idx") || "");
+        if (now - lastTapAt < 120) return;
+        if (actionKey === lastActionKey && now - lastActionAt < 320) return;
+        lastTapAt = now;
+        lastActionKey = actionKey;
+        lastActionAt = now;
+
+        var pack = btn.getAttribute("data-pack");
+        if (pack) {
+          if (pack === "custom" && customWords.length < 3) { alert("내 단어장에 단어를 최소 3개 이상 먼저 추가해 주세요!"); openEditor(); return; }
+          currentPack = pack; syncPackButtons(); setStatus("단어팩 선택됨: " + pack); return;
+        }
+        var delIdx = btn.getAttribute("data-del-idx");
+        if (delIdx !== null) {
+          customWords.splice(Number(delIdx), 1); saveCustom(); renderEditorList(); return;
+        }
+        var spellCh = btn.getAttribute("data-spell-ch");
+        if (spellCh) {
+          if (spellLock || spellPicked.length >= spellLettersClean.length) return;
+          btn.disabled = true; spellPicked.push({ ch: spellCh, btn: btn });
+          var slots = document.getElementById("spellSlots").children, pos = spellPicked.length - 1;
+          slots[pos].textContent = spellCh; slots[pos].classList.add("filled");
+          if (spellPicked.length === spellLettersClean.length) {
+            spellLock = true;
+            var built = spellPicked.map(function (p) { return p.ch; }).join("");
+            if (built === spellLettersClean) {
+              spellCount++; spellCombo++; score += 25 + spellCombo * 5; markLearned(spellTarget[0]);
+              document.getElementById("spellMsg").textContent = "정답! " + spellTarget[0].toUpperCase() + " (" + spellTarget[1] + ")";
+              speak(spellTarget[0]);
+              setTimeout(nextSpellRound, 900);
+            } else {
+              spellCombo = 0;
+              for (var k = 0; k < slots.length; k++) slots[k].classList.add("wrong");
+              document.getElementById("spellMsg").textContent = "철자가 달라요! 정답: " + spellTarget[0].toUpperCase();
+              setTimeout(resetSpellRound, 900);
+            }
+          }
+          return;
+        }
+        var catchKo = btn.getAttribute("data-catch-ko");
+        if (catchKo !== null) {
+          clearInterval(timerId);
+          var ok = catchKo === catchTarget[1];
+          if (ok) { catchCombo++; score += 15 + catchCombo * 3; markLearned(catchTarget[0]); btn.classList.add("flash-ok"); document.getElementById("catchMsg").textContent = "나이스! " + catchTarget[0] + " = " + catchTarget[1]; setTimeout(spawnCatchWord, 500); }
+          else { catchHp--; catchCombo = 0; btn.classList.add("flash-no"); document.getElementById("catchMsg").textContent = "땡! 정답: " + catchTarget[1]; setTimeout(spawnCatchWord, 800); }
+          return;
+        }
+        var popEn = btn.getAttribute("data-pop-en");
+        if (popEn !== null) {
+          speak(popEn);
+          if (popEn === popTarget[0]) {
+            popCount++; popCombo++; score += 20; markLearned(popEn); btn.classList.add("pop-ok");
+            document.getElementById("popMsg").textContent = "펑! " + popEn + " = " + btn.getAttribute("data-pop-ko");
+            setTimeout(nextPopRound, 400);
+          } else {
+            popCombo = 0; btn.classList.add("pop-no"); document.getElementById("popMsg").textContent = "다른 버블이에요!";
+          }
+          return;
+        }
+        if (btn.classList.contains("card")) {
+          if (memLock || btn.classList.contains("open") || btn.classList.contains("done")) return;
+          var say = btn.getAttribute("data-mem-say");
+          btn.classList.add("open"); btn.textContent = btn.getAttribute("data-mem-text");
+          if (say) speak(say);
+          if (!memFirst) { memFirst = { el: btn, pair: btn.getAttribute("data-mem-pair"), say: say }; }
+          else {
+            memTries++; document.getElementById("memTries").textContent = "시도: " + memTries;
+            if (memFirst.pair === btn.getAttribute("data-mem-pair")) {
+              memFirst.el.classList.add("done"); btn.classList.add("done"); memMatched++; score += 25; markLearned(say || memFirst.say || "");
+              document.getElementById("memPairs").textContent = memMatched + " / " + memTotalPairs + " 짝";
+              memFirst = null;
+              if (memMatched === memTotalPairs) setTimeout(function () { alert("완료! 점수: " + score + "점"); backLobby(); }, 400);
+            } else {
+              memLock = true; var prev = memFirst.el;
+              setTimeout(function () { prev.classList.remove("open"); prev.textContent = "?"; btn.classList.remove("open"); btn.textContent = "?"; memFirst = null; memLock = false; }, 700);
+            }
+          }
+          return;
+        }
+
+        var action = btn.getAttribute("data-action");
+        if (action === "openEditor") openEditor();
+        else if (action === "backLobby") backLobby();
+        else if (action === "addWord") {
+          var en = document.getElementById("inEn").value.trim(), ko = document.getElementById("inKo").value.trim();
+          if (!en || !ko) { alert("영어와 뜻을 모두 입력해 주세요!"); return; }
+          customWords.unshift([en, ko]); saveCustom(); document.getElementById("inEn").value = ""; document.getElementById("inKo").value = ""; renderEditorList(); setStatus("단어 추가됨: " + en);
+        } else if (action === "clearCustom") {
+          if (!confirm("내 단어장을 모두 지울까요?")) return;
+          customWords = []; saveCustom(); if (currentPack === "custom") currentPack = "animal"; renderEditorList(); setStatus("내 단어장을 비웠어요.");
+        } else if (action === "startSpell") startSpell();
+        else if (action === "startCatch") startCatch();
+        else if (action === "startPop") startPop();
+        else if (action === "startMemory") startMemory();
+        else if (action === "saySpell" && spellTarget) speak(spellTarget[0]);
+        else if (action === "sayCatch" && catchTarget) speak(catchTarget[0]);
+        else if (action === "sayPop" && popTarget) speak(popTarget[0]);
+        else if (action === "undoSpell") undoSpellLetter();
+        else if (action === "resetSpell") resetSpellRound();
+      }
+
+      document.addEventListener("pointerup", function (e) { if (e.pointerType === "touch") handleTap(e.target); }, { passive: true });
+      document.addEventListener("click", function (e) { handleTap(e.target); });
+
+      syncPackButtons();
+      updateHud();
+    })();
+  </script>
+</body>
+</html>
