@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>슈뻘맨 스타일 영어 미션 배틀</title>
+  <style>
+    :root {
+      --bg1: #071b14;
+      --panel: #0f2c22;
+      --panel2: #1f513f;
+      --neon: #4ade80;
+      --gold: #facc15;
+      --good: #22c55e;
+      --bad: #ef4444;
+      --text: #f0fdf4;
+      --muted: #a7f3d0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #166534 0%, var(--bg1) 68%);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 14px;
+    }
+    .game {
+      width: 100%;
+      max-width: 540px;
+      background: rgba(7, 27, 20, 0.95);
+      border: 2px solid rgba(74, 222, 128, 0.45);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .shake { animation: shake 0.32s ease; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+    .top-bar { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 14px; font-weight: 800; font-size: 0.9rem; }
+    .pill { background: var(--panel); border: 1px solid var(--panel2); padding: 6px 12px; border-radius: 999px; color: var(--gold); }
+    h1 { font-size: 1.6rem; text-align: center; }
+    .sub { text-align: center; color: var(--muted); font-size: 0.9rem; margin: 6px 0 16px; }
+    .stage-grid { display: grid; gap: 10px; }
+    .stage-card {
+      display: flex; justify-content: space-between; align-items: center;
+      background: linear-gradient(135deg, var(--panel), #071b14);
+      border: 2px solid var(--panel2); border-radius: 16px; padding: 14px 16px;
+      color: var(--text); cursor: pointer; text-align: left;
+    }
+    .stage-name { font-size: 1.03rem; font-weight: 900; }
+    .stage-meta { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
+    .arena {
+      background: linear-gradient(180deg, #15803d 0%, #14532d 55%, #071b14 100%);
+      border-radius: 18px; padding: 14px; margin-bottom: 14px; border: 1px solid rgba(255,255,255,0.14);
+    }
+    .hp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .hp-box { background: rgba(0,0,0,0.38); padding: 8px 10px; border-radius: 12px; }
+    .hp-label { font-size: 0.78rem; font-weight: 800; display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .bar { height: 10px; background: rgba(255,255,255,0.15); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; transition: width 0.3s ease; }
+    .hero-fill { background: linear-gradient(90deg, #4ade80, #fde047); }
+    .boss-fill { background: linear-gradient(90deg, #ef4444, #f97316); }
+    .battle-stage { display: flex; justify-content: space-around; align-items: center; min-height: 92px; }
+    .sprite { font-size: 3.4rem; transition: transform 0.2s; }
+    .hit { transform: scale(1.25) rotate(-12deg); }
+    .vs { font-weight: 900; color: var(--gold); font-size: 1.25rem; }
+    .q-card { background: var(--panel); border-radius: 18px; padding: 16px; text-align: center; margin-bottom: 12px; border: 1px solid var(--panel2); }
+    .q-tag { font-size: 0.8rem; font-weight: 800; color: var(--neon); margin-bottom: 6px; }
+    .q-word { font-size: 1.55rem; font-weight: 900; margin-bottom: 10px; white-space: pre-line; }
+    .audio-row { display: flex; justify-content: center; gap: 8px; }
+    .mini-btn { background: var(--panel2); color: var(--text); border: none; padding: 7px 12px; border-radius: 999px; font-weight: 800; font-size: 0.84rem; cursor: pointer; }
+    .mini-btn.gold { background: var(--gold); color: #071b14; }
+    .opts { display: grid; gap: 9px; }
+    .opt { background: var(--panel); color: var(--text); border: 2px solid var(--panel2); border-radius: 14px; padding: 13px 14px; font-size: 1rem; font-weight: 800; cursor: pointer; }
+    .opt.ok { border-color: var(--good); background: rgba(34,197,94,0.22); color: #bbf7d0; }
+    .opt.no { border-color: var(--bad); background: rgba(239,68,68,0.22); color: #fecaca; }
+    .msg { margin-top: 10px; padding: 10px 12px; border-radius: 12px; font-weight: 800; font-size: 0.9rem; text-align: center; display: none; }
+    .msg.ok { display: block; background: rgba(34,197,94,0.2); color: #86efac; }
+    .msg.no { display: block; background: rgba(239,68,68,0.2); color: #fca5a5; }
+    .btn { width: 100%; margin-top: 10px; padding: 13px; border: none; border-radius: 14px; font-size: 1rem; font-weight: 900; cursor: pointer; background: linear-gradient(90deg, #16a34a, #eab308); color: #071b14; }
+    .btn.ghost { background: var(--panel); color: var(--muted); border: 1px solid var(--panel2); }
+    .hidden { display: none !important; }
+    .big-result { text-align: center; font-size: 2.5rem; font-weight: 900; color: var(--gold); margin: 12px 0; }
+  </style>
+</head>
+<body>
+  <div class="game" id="game">
+    <div id="lobby">
+      <div class="top-bar">
+        <span class="pill" id="title-pill">🟢 쫄쫄이 연습생</span>
+        <span class="pill" id="xp-pill">⭐ 0 XP</span>
+      </div>
+      <h1>🦸‍♂️ 뻘맨 영어 미션 배틀</h1>
+      <p class="sub">초록 히어로 감성! 엉뚱한 미션과 영어로 빌런을 날려버리세요.</p>
+      <div class="stage-grid" id="stage-grid"></div>
+    </div>
+
+    <div id="battle" class="hidden">
+      <div class="top-bar">
+        <span class="pill" id="stage-label">MISSION 1</span>
+        <span class="pill" id="combo-pill">🔥 0 COMBO</span>
+      </div>
+      <div class="arena">
+        <div class="hp-row">
+          <div class="hp-box">
+            <div class="hp-label"><span>뻘맨 HP</span><span id="hero-hp-txt">100</span></div>
+            <div class="bar"><div class="bar-fill hero-fill" id="hero-hp-bar" style="width:100%"></div></div>
+          </div>
+          <div class="hp-box">
+            <div class="hp-label"><span id="boss-name">빌런</span><span id="boss-hp-txt">100</span></div>
+            <div class="bar"><div class="bar-fill boss-fill" id="boss-hp-bar" style="width:100%"></div></div>
+          </div>
+        </div>
+        <div class="battle-stage">
+          <div class="sprite" id="hero-sprite">🦸‍♂️</div>
+          <div class="vs">VS</div>
+          <div class="sprite" id="boss-sprite">🤡</div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <div class="q-tag" id="q-tag">미션 브리핑</div>
+        <div class="q-word" id="q-word">jump</div>
+        <div class="audio-row">
+          <button class="mini-btn gold" id="play-normal">🔊 발음 듣기</button>
+          <button class="mini-btn" id="play-slow">🐢 느리게</button>
+        </div>
+      </div>
+
+      <div class="opts" id="opts"></div>
+      <div class="msg" id="msg"></div>
+      <button class="btn hidden" id="next-btn">다음 미션 ▶</button>
+      <button class="btn ghost" id="back-btn">본부로 복귀</button>
+    </div>
+
+    <div id="end" class="hidden">
+      <h1 id="end-title">미션 성공! 🎉</h1>
+      <div class="big-result" id="end-xp">+120 XP</div>
+      <p class="sub" id="end-desc">뻘맨 크루가 해냈어요!</p>
+      <button class="btn" id="retry-btn">재도전</button>
+      <button class="btn ghost" id="lobby-btn">본부로 복귀</button>
+    </div>
+  </div>
+
+  <script>
+    const STAGES = [
+      {
+        id: 1, title: "M1. 체육관 뻘짓 훈련", boss: "삐에로 코치", emoji: "🤡",
+        desc: "몸개그·동작 기초 영어 (10문항)",
+        qs: [
+          { tag: "몸개그 어택", q: "jump", speak: "jump", a: "점프하다", opts: ["점프하다", "숨다", "눕다", "던지다"], tip: "철봉 앞에서 jump!" },
+          { tag: "몸개그 어택", q: "fall", speak: "fall", a: "넘어지다", opts: ["달리다", "넘어지다", "웃다", "잡다"], tip: "미끄러지면 fall!" },
+          { tag: "몸개그 어택", q: "spin", speak: "spin", a: "빙글빙글 돌다", opts: ["멈추다", "빙글빙글 돌다", "기다", "먹다"], tip: "어지러운 spin!" },
+          { tag: "몸개그 어택", q: "oops", speak: "oops", a: "앗, 실수!", opts: ["멋져!", "앗, 실수!", "배고파!", "잘했어!"], tip: "실수할 때 oops!" },
+          { tag: "몸개그 어택", q: "funny", speak: "funny", a: "웃긴·재밌는", opts: ["무서운", "웃긴·재밌는", "지루한", "화난"], tip: "funny = 웃긴" },
+          { tag: "몸개그 어택", q: "run away", speak: "run away", a: "도망치다", opts: ["인사하다", "도망치다", "응원하다", "자다"], tip: "도망갈 때 run away" },
+          { tag: "몸개그 어택", q: "shout", speak: "shout", a: "소리치다", opts: ["속삭이다", "소리치다", "듣다", "그리다"], tip: "shout = 크게 외치다" },
+          { tag: "몸개그 어택", q: "freeze", speak: "freeze", a: "얼음! 멈춰!", opts: ["얼음! 멈춰!", "시작해!", "뛰어!", "춤춰!"], tip: "무궁화 꽃이 피었습니다 = freeze" },
+          { tag: "몸개그 어택", q: "secret", speak: "secret", a: "비밀", opts: ["선물", "비밀", "숙제", "약속"], tip: "secret = 비밀" },
+          { tag: "몸개그 어택", q: "try again", speak: "try again", a: "다시 도전해!", opts: ["포기해!", "다시 도전해!", "집에 가!", "숨어!"], tip: "try again!" }
+        ]
+      },
+      {
+        id: 2, title: "M2. 편의점 리액션 대결", boss: "라면 도둑", emoji: "🍜",
+        desc: "감정·리액션 영어 표현 (10문항)",
+        qs: [
+          { tag: "리액션 빔", q: "No way!", speak: "No way!", a: "말도 안 돼!", opts: ["고마워!", "말도 안 돼!", "안녕!", "미안!"], tip: "충격받을 때 No way!" },
+          { tag: "리액션 빔", q: "Are you kidding?", speak: "Are you kidding?", a: "장난하지 마!", opts: ["배불러!", "장난하지 마!", "추워!", "졸려!"], tip: "kidding = 농담하는" },
+          { tag: "리액션 빔", q: "Awesome!", speak: "Awesome!", a: "짱이야! 최고!", opts: ["최악이야!", "짱이야! 최고!", "조용히 해!", "늦었어!"], tip: "Awesome = 대박" },
+          { tag: "리액션 빔", q: "I'm starving.", speak: "I'm starving.", a: "배고파 죽겠어.", opts: ["목말라.", "배고파 죽겠어.", "심심해.", "무서워."], tip: "starving = 엄청 배고픈" },
+          { tag: "리액션 빔", q: "Watch out!", speak: "Watch out!", a: "조심해!", opts: ["잘 가!", "조심해!", "앉아!", "웃어!"], tip: "위험할 때 Watch out!" },
+          { tag: "리액션 빔", q: "My turn!", speak: "My turn!", a: "내 차례야!", opts: ["끝났어!", "내 차례야!", "싫어!", "도와줘!"], tip: "turn = 차례" },
+          { tag: "리액션 빔", q: "Hurry up!", speak: "Hurry up!", a: "빨리 해!", opts: ["천천히 해!", "빨리 해!", "기다려!", "멈춰!"], tip: "hurry up = 서둘러" },
+          { tag: "리액션 빔", q: "Gotcha!", speak: "Gotcha!", a: "걸렸다! 잡았다!", opts: ["놓쳤어!", "걸렸다! 잡았다!", "몰라!", "고마워!"], tip: "Gotcha = 잡았다" },
+          { tag: "리액션 빔", q: "Too spicy!", speak: "Too spicy!", a: "너무 매워!", opts: ["너무 짜!", "너무 매워!", "너무 달아!", "너무 써!"], tip: "spicy = 매운" },
+          { tag: "리액션 빔", q: "Deal!", speak: "Deal!", a: "거래 성립! 좋아!", opts: ["취소!", "거래 성립! 좋아!", "거절!", "다시!"], tip: "내기 성사 = Deal!" }
+        ]
+      },
+      {
+        id: 3, title: "M3. 최종 보스 스튜디오", boss: "대왕 편집자", emoji: "🎬",
+        desc: "문장 완성·히어로 대사 (10문항)",
+        qs: [
+          { tag: "필살기 대사", q: "I ___ a hero!", speak: "I am a hero!", a: "am", opts: ["am", "is", "are", "be"], tip: "I + am" },
+          { tag: "필살기 대사", q: "Let's ___ this mission!", speak: "Let's finish this mission!", a: "finish", opts: ["finish", "finishes", "finished", "finishing"], tip: "Let's + 동사원형" },
+          { tag: "필살기 대사", q: "Don't ___ me!", speak: "Don't laugh at me!", a: "laugh", opts: ["laugh", "laughs", "laughed", "laughing"], tip: "Don't + 동사원형" },
+          { tag: "필살기 대사", q: "We ___ together!", speak: "We win together!", a: "win", opts: ["win", "wins", "winning", "won"], tip: "We + 동사원형" },
+          { tag: "필살기 대사", q: "Can you ___ me?", speak: "Can you hear me?", a: "hear", opts: ["hear", "hears", "heard", "hearing"], tip: "Can you + 동사원형" },
+          { tag: "필살기 대사", q: "He ___ too fast.", speak: "He runs too fast.", a: "runs", opts: ["run", "runs", "running", "ran"], tip: "He + 현재형 -s" },
+          { tag: "필살기 대사", q: "That was ___!", speak: "That was crazy!", a: "crazy", opts: ["crazy", "crazily", "craze", "crazier"], tip: "was 뒤 형용사" },
+          { tag: "필살기 대사", q: "Save the ___!", speak: "Save the video!", a: "video", opts: ["video", "videos", "videotape", "viewing"], tip: "영상 저장!" },
+          { tag: "필살기 대사", q: "Hit the ___ button!", speak: "Hit the like button!", a: "like", opts: ["like", "likes", "liked", "liking"], tip: "좋아요 버튼" },
+          { tag: "최종 펀치", q: "Mission ___!", speak: "Mission complete!", a: "complete", opts: ["complete", "empty", "broken", "lost"], tip: "미션 완료!" }
+        ]
+      }
+    ];
+
+    let save = JSON.parse(localStorage.getItem("ppeol_eng_v1") || '{"xp":0,"cleared":{}}');
+    let stageIdx = 0, qIdx = 0, heroHp = 100, bossHp = 100, combo = 0, earnedXp = 0, won = false;
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext || function(){})();
+    function beep(freq, dur = 0.14, type = "sine") {
+      try {
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = type; o.frequency.value = freq;
+        g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); o.stop(audioCtx.currentTime + dur);
+      } catch (_) {}
+    }
+
+    function speak(text, rate = 0.92) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const voices = window.speechSynthesis.getVoices();
+      const en = voices.find(v => /en-US|en_US|en-GB/i.test(v.lang));
+      if (en) u.voice = en;
+      u.lang = "en-US"; u.rate = rate;
+      window.speechSynthesis.speak(u);
+    }
+
+    function titleForXp(xp) {
+      if (xp >= 600) return "👑 전설의 뻘맨";
+      if (xp >= 300) return "⚡ 초록 히어로";
+      if (xp >= 120) return "🎬 뻘크루 대원";
+      return "🟢 쫄쫄이 연습생";
+    }
+
+    function show(id) {
+      ["lobby", "battle", "end"].forEach(k => document.getElementById(k).classList.toggle("hidden", k !== id));
+    }
+
+    function renderLobby() {
+      document.getElementById("title-pill").textContent = titleForXp(save.xp);
+      document.getElementById("xp-pill").textContent = `⭐ ${save.xp} XP`;
+      const grid = document.getElementById("stage-grid");
+      grid.innerHTML = "";
+      STAGES.forEach((st, i) => {
+        const btn = document.createElement("button");
+        btn.className = "stage-card";
+        btn.innerHTML = `<div><div class="stage-name">${st.emoji} ${st.title} · vs ${st.boss}</div><div class="stage-meta">${st.desc}</div></div><div>${save.cleared[st.id] ? "🏆" : "▶"}</div>`;
+        btn.onclick = () => startStage(i);
+        grid.appendChild(btn);
+      });
+      show("lobby");
+    }
+
+    function startStage(i) {
+      stageIdx = i; qIdx = 0; heroHp = 100; bossHp = 100; combo = 0; earnedXp = 0; won = false;
+      const st = STAGES[stageIdx];
+      document.getElementById("stage-label").textContent = `MISSION ${st.id}`;
+      document.getElementById("boss-name").textContent = st.boss;
+      document.getElementById("boss-sprite").textContent = st.emoji;
+      renderQ();
+      show("battle");
+    }
+
+    function updateBars() {
+      document.getElementById("hero-hp-txt").textContent = heroHp;
+      document.getElementById("boss-hp-txt").textContent = bossHp;
+      document.getElementById("hero-hp-bar").style.width = `${heroHp}%`;
+      document.getElementById("boss-hp-bar").style.width = `${bossHp}%`;
+      document.getElementById("combo-pill").textContent = `🔥 ${combo} COMBO`;
+    }
+
+    function renderQ() {
+      updateBars();
+      const st = STAGES[stageIdx];
+      const q = st.qs[qIdx];
+      document.getElementById("q-tag").textContent = `${qIdx + 1}/${st.qs.length} · ${q.tag}`;
+      document.getElementById("q-word").textContent = q.q;
+      document.getElementById("play-normal").onclick = () => speak(q.speak, 0.92);
+      document.getElementById("play-slow").onclick = () => speak(q.speak, 0.72);
+      const msg = document.getElementById("msg");
+      msg.className = "msg"; msg.textContent = "";
+      document.getElementById("next-btn").classList.add("hidden");
+      const opts = document.getElementById("opts");
+      opts.innerHTML = "";
+      q.opts.forEach(opt => {
+        const b = document.createElement("button");
+        b.className = "opt"; b.textContent = opt;
+        b.onclick = () => answer(b, opt, q);
+        opts.appendChild(b);
+      });
+    }
+
+    function answer(btn, chosen, q) {
+      const all = [...document.querySelectorAll(".opt")];
+      all.forEach(b => b.disabled = true);
+      const msg = document.getElementById("msg");
+      const game = document.getElementById("game");
+      const hero = document.getElementById("hero-sprite");
+      const boss = document.getElementById("boss-sprite");
+      if (chosen === q.a) {
+        btn.classList.add("ok");
+        combo++;
+        const dmg = combo >= 3 ? 22 : 16;
+        bossHp = Math.max(0, bossHp - dmg);
+        earnedXp += 20 + Math.min(combo, 5) * 4;
+        hero.classList.add("hit");
+        setTimeout(() => hero.classList.remove("hit"), 240);
+        beep(660, 0.12, "triangle"); setTimeout(() => beep(880, 0.16, "triangle"), 110);
+        msg.className = "msg ok"; msg.textContent = `뻘맨 펀치! -${dmg} (${q.tip})`;
+        speak(q.speak, 0.92);
+      } else {
+        btn.classList.add("no"); combo = 0;
+        heroHp = Math.max(0, heroHp - 28);
+        all.forEach(b => { if (b.textContent === q.a) b.classList.add("ok"); });
+        game.classList.add("shake"); boss.classList.add("hit");
+        setTimeout(() => { game.classList.remove("shake"); boss.classList.remove("hit"); }, 320);
+        beep(190, 0.25, "sawtooth");
+        msg.className = "msg no"; msg.textContent = `삐끗! 정답은 "${q.a}" (${q.tip})`;
+      }
+      updateBars();
+      document.getElementById("next-btn").classList.remove("hidden");
+    }
+
+    document.getElementById("next-btn").onclick = () => {
+      const st = STAGES[stageIdx];
+      qIdx++;
+      if (heroHp === 0 || qIdx >= st.qs.length) {
+        won = heroHp > 0 && bossHp <= 35;
+        if (won) { save.cleared[st.id] = true; earnedXp += 70; }
+        save.xp += earnedXp;
+        localStorage.setItem("ppeol_eng_v1", JSON.stringify(save));
+        document.getElementById("end-title").textContent = won ? `${st.boss} 격파! 🎉` : "체력 보충 필요! 🥤";
+        document.getElementById("end-xp").textContent = `+${earnedXp} XP`;
+        document.getElementById("end-desc").textContent = won ? `현재 칭호: ${titleForXp(save.xp)}` : "콤보를 이어가 보세요!";
+        show("end");
+      } else {
+        renderQ();
+      }
+    };
+
+    document.getElementById("retry-btn").onclick = () => startStage(stageIdx);
+    document.getElementById("lobby-btn").onclick = renderLobby;
+    document.getElementById("back-btn").onclick = renderLobby;
+    if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
+    renderLobby();
+  </script>
+</body>
+</html>
