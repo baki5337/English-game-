@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>뻘맨 영어 미션 배틀</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      background: #0b2e1d;
+      color: #f0fdf4;
+      display: flex;
+      justify-content: center;
+    }
+    .box {
+      width: 100%;
+      max-width: 520px;
+      background: #113b27;
+      border: 2px solid #4ade80;
+      border-radius: 20px;
+      padding: 18px;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-weight: bold;
+    }
+    .tag {
+      background: #195438;
+      padding: 6px 12px;
+      border-radius: 999px;
+      color: #fde047;
+      font-size: 14px;
+    }
+    h1 { text-align: center; margin: 6px 0; font-size: 24px; }
+    .sub { text-align: center; color: #bbf7d0; font-size: 14px; margin-bottom: 16px; }
+    .mission-btn {
+      width: 100%;
+      text-align: left;
+      background: #184f35;
+      color: #fff;
+      border: 2px solid #34d399;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .arena {
+      background: #0a2417;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .hp-line { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px; }
+    .q-box {
+      background: #0a2417;
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .q-word { font-size: 28px; font-weight: 900; margin: 8px 0 12px; }
+    .opt-btn {
+      width: 100%;
+      padding: 13px;
+      margin-bottom: 8px;
+      border-radius: 12px;
+      border: 2px solid #34d399;
+      background: #184f35;
+      color: #fff;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .opt-btn.ok { background: #16a34a; border-color: #bbf7d0; }
+    .opt-btn.no { background: #dc2626; border-color: #fecaca; }
+    .small-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+      margin: 0 4px;
+    }
+    .gold { background: #facc15; color: #0b2e1d; }
+    .gray { background: #334155; color: #fff; }
+    .msg { text-align: center; font-weight: bold; margin: 10px 0; min-height: 24px; color: #fde047; }
+    .hide { display: none; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="top">
+      <span class="tag" id="rankText">🟢 쫄쫄이 연습생</span>
+      <span class="tag" id="xpText">⭐ 0 XP</span>
+    </div>
+
+    <div id="lobbyView">
+      <h1>🦸‍♂️ 뻘맨 영어 미션 배틀</h1>
+      <p class="sub">미션을 눌러서 빌런을 물리쳐 보세요!</p>
+      <div id="missionList"></div>
+    </div>
+
+    <div id="battleView" class="hide">
+      <div class="arena">
+        <div class="hp-line">
+          <span id="heroHpText">뻘맨 HP: 100</span>
+          <span id="bossHpText">빌런 HP: 100</span>
+        </div>
+        <div class="hp-line">
+          <span id="missionNameText">M1</span>
+          <span id="comboText">🔥 0 콤보</span>
+        </div>
+      </div>
+
+      <div class="q-box">
+        <div id="qNumText" style="color:#4ade80;font-size:13px;font-weight:bold;">1/5</div>
+        <div class="q-word" id="qWordText">jump</div>
+        <button class="small-btn gold" type="button" onclick="sayCurrent(1)">🔊 발음</button>
+        <button class="small-btn gray" type="button" onclick="sayCurrent(0.75)">🐢 느리게</button>
+      </div>
+
+      <div id="optsBox"></div>
+      <div class="msg" id="msgText"></div>
+      <button class="mission-btn hide" id="nextBtn" type="button" onclick="nextQ()">다음 문제 ▶</button>
+      <button class="small-btn gray" style="width:100%;padding:12px;border-radius:12px;margin:0;" type="button" onclick="showLobby()">본부로 돌아가기</button>
+    </div>
+  </div>
+
+  <script>
+    var MISSIONS = [
+      {
+        title: "M1. 체육관 뻘짓 훈련",
+        boss: "삐에로 코치",
+        qs: [
+          { q: "jump", say: "jump", a: "점프하다", opts: ["점프하다", "숨다", "눕다", "먹다"] },
+          { q: "fall", say: "fall", a: "넘어지다", opts: ["웃다", "넘어지다", "달리다", "잡다"] },
+          { q: "oops", say: "oops", a: "앗, 실수!", opts: ["잘했어!", "앗, 실수!", "배고파!", "안녕!"] },
+          { q: "freeze", say: "freeze", a: "얼음! 멈춰!", opts: ["뛰어!", "얼음! 멈춰!", "춤춰!", "시작!"] },
+          { q: "funny", say: "funny", a: "웃긴", opts: ["무서운", "화난", "웃긴", "졸린"] }
+        ]
+      },
+      {
+        title: "M2. 편의점 리액션 대결",
+        boss: "라면 도둑",
+        qs: [
+          { q: "No way!", say: "No way!", a: "말도 안 돼!", opts: ["고마워!", "말도 안 돼!", "미안!", "잘 가!"] },
+          { q: "Awesome!", say: "Awesome!", a: "짱이야!", opts: ["최악이야!", "짱이야!", "늦었어!", "조용히!"] },
+          { q: "Watch out!", say: "Watch out!", a: "조심해!", opts: ["앉아!", "조심해!", "웃어!", "자자!"] },
+          { q: "Hurry up!", say: "Hurry up!", a: "빨리 해!", opts: ["기다려!", "빨리 해!", "멈춰!", "몰라!"] },
+          { q: "Deal!", say: "Deal!", a: "좋아! 거래 성립!", opts: ["거절!", "취소!", "좋아! 거래 성립!", "다시!"] }
+        ]
+      },
+      {
+        title: "M3. 최종 보스 스튜디오",
+        boss: "대왕 편집자",
+        qs: [
+          { q: "I ___ a hero!", say: "I am a hero!", a: "am", opts: ["am", "is", "are", "be"] },
+          { q: "Let's ___ this!", say: "Let's finish this!", a: "finish", opts: ["finish", "finishes", "finished", "going"] },
+          { q: "We ___ together!", say: "We win together!", a: "win", opts: ["win", "wins", "won", "lost"] },
+          { q: "Hit the ___ button!", say: "Hit the like button!", a: "like", opts: ["like", "likes", "liked", "hate"] },
+          { q: "Mission ___!", say: "Mission complete!", a: "complete", opts: ["complete", "empty", "broken", "lost"] }
+        ]
+      }
+    ];
+
+    var xp = 0;
+    var mIdx = 0;
+    var qIdx = 0;
+    var heroHp = 100;
+    var bossHp = 100;
+    var combo = 0;
+    var answered = false;
+
+    function speakText(txt, rate) {
+      try {
+        if (!window.speechSynthesis) return;
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(txt);
+        u.lang = "en-US";
+        u.rate = rate || 1;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function sayCurrent(rate) {
+      var q = MISSIONS[mIdx].qs[qIdx];
+      speakText(q.say, rate);
+    }
+
+    function updateTop() {
+      document.getElementById("xpText").textContent = "⭐ " + xp + " XP";
+      var rank = "🟢 쫄쫄이 연습생";
+      if (xp >= 300) rank = "👑 전설의 뻘맨";
+      else if (xp >= 150) rank = "⚡ 초록 히어로";
+      document.getElementById("rankText").textContent = rank;
+    }
+
+    function showLobby() {
+      updateTop();
+      document.getElementById("lobbyView").classList.remove("hide");
+      document.getElementById("battleView").classList.add("hide");
+      var list = document.getElementById("missionList");
+      list.innerHTML = "";
+      for (var i = 0; i < MISSIONS.length; i++) {
+        (function(idx) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "mission-btn";
+          btn.textContent = MISSIONS[idx].title + " (vs " + MISSIONS[idx].boss + ")";
+          btn.onclick = function() { startMission(idx); };
+          list.appendChild(btn);
+        })(i);
+      }
+    }
+
+    function startMission(idx) {
+      mIdx = idx;
+      qIdx = 0;
+      heroHp = 100;
+      bossHp = 100;
+      combo = 0;
+      document.getElementById("lobbyView").classList.add("hide");
+      document.getElementById("battleView").classList.remove("hide");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      answered = false;
+      var m = MISSIONS[mIdx];
+      var q = m.qs[qIdx];
+      document.getElementById("missionNameText").textContent = m.title;
+      document.getElementById("heroHpText").textContent = "뻘맨 HP: " + heroHp;
+      document.getElementById("bossHpText").textContent = m.boss + " HP: " + bossHp;
+      document.getElementById("comboText").textContent = "🔥 " + combo + " 콤보";
+      document.getElementById("qNumText").textContent = (qIdx + 1) + "/" + m.qs.length;
+      document.getElementById("qWordText").textContent = q.q;
+      document.getElementById("msgText").textContent = "";
+      document.getElementById("nextBtn").classList.add("hide");
+
+      var box = document.getElementById("optsBox");
+      box.innerHTML = "";
+      for (var i = 0; i < q.opts.length; i++) {
+        (function(opt) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "opt-btn";
+          btn.textContent = opt;
+          btn.onclick = function() { checkAnswer(btn, opt); };
+          box.appendChild(btn);
+        })(q.opts[i]);
+      }
+    }
+
+    function checkAnswer(btn, chosen) {
+      if (answered) return;
+      answered = true;
+      var q = MISSIONS[mIdx].qs[qIdx];
+      var all = document.getElementById("optsBox").getElementsByTagName("button");
+      for (var i = 0; i < all.length; i++) {
+        if (all[i].textContent === q.a) all[i].classList.add("ok");
+      }
+      if (chosen === q.a) {
+        combo++;
+        bossHp = Math.max(0, bossHp - 25);
+        xp += 20;
+        document.getElementById("msgText").textContent = "뻘맨 펀치! 정답이에요! (+20 XP)";
+        speakText(q.say, 1);
+      } else {
+        btn.classList.add("no");
+        combo = 0;
+        heroHp = Math.max(0, heroHp - 30);
+        document.getElementById("msgText").textContent = "삐끗! 정답은 '" + q.a + "'예요.";
+      }
+      updateTop();
+      document.getElementById("heroHpText").textContent = "뻘맨 HP: " + heroHp;
+      document.getElementById("bossHpText").textContent = MISSIONS[mIdx].boss + " HP: " + bossHp;
+      document.getElementById("comboText").textContent = "🔥 " + combo + " 콤보";
+      document.getElementById("nextBtn").classList.remove("hide");
+    }
+
+    function nextQ() {
+      var m = MISSIONS[mIdx];
+      if (qIdx + 1 < m.qs.length && heroHp > 0 && bossHp > 0) {
+        qIdx++;
+        renderQuestion();
+      } else {
+        xp += 50;
+        updateTop();
+        alert("미션 종료! 보너스 +50 XP 획득!");
+        showLobby();
+      }
+    }
+
+    showLobby();
+  </script>
+</body>
+</html>
